@@ -1,0 +1,3 @@
+# Draw Optimizer — Mediatek: comandos
+# Install: sh /sdcard/Mediatek/Mediatek_Boost.sh
+# Remove:  sh /sdcard/Mediatek/Remove.sh
