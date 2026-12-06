@@ -1,0 +1,3 @@
+# Draw Optimizer — Exynos: comandos
+# Install: sh /sdcard/Exynos/Exynos_Boost.sh
+# Remove:  sh /sdcard/Exynos/Remove.sh
