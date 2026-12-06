@@ -158,6 +158,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
+     * Cria um processo remoto via Shizuku. Na API 13.1.5 o método
+     * Shizuku.newProcess é privado, por isso é chamado por reflexão.
+     * O valor devolvido é um Process normal (ShizukuRemoteProcess).
+     */
+    private fun newShizukuProcess(cmd: Array<String>): Process {
+        val method = Shizuku::class.java.getDeclaredMethod(
+            "newProcess",
+            Array<String>::class.java,
+            Array<String>::class.java,
+            String::class.java
+        )
+        method.isAccessible = true
+        return method.invoke(null, cmd, null, null) as Process
+    }
+
+    /**
      * Executa cada linha de comando do arquivo em assets/scripts/<file>
      * via Shizuku (`sh -c "<linha>"`). Linhas vazias e comentários são ignoradas.
      * O arquivo de build.prop (ghost/script_ram.sh) exige root e vai falhar
@@ -172,7 +188,7 @@ class MainActivity : AppCompatActivity() {
             var fail = 0
             for (line in lines) {
                 try {
-                    val process = Shizuku.newProcess(arrayOf("sh", "-c", line), null, null)
+                    val process = newShizukuProcess(arrayOf("sh", "-c", line))
                     process.waitFor()
                     if (process.exitValue() == 0) ok++ else fail++
                 } catch (e: Exception) {
