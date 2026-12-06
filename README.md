@@ -21,6 +21,33 @@ Módulos:
 | Gaming | `scripts/gaming/gaming.sh` | reiniciar o celular |
 | Chipset Exynos / Kirin / Mediatek / Octacore / Snapdragon / Unisoc | `scripts/chipset/*_boost.sh` | `scripts/chipset/*_remove.sh` |
 
+## Interface (v2)
+
+Ecrã principal organizado por categorias: **Otimização, Jogos, Sistema,
+Bateria, Ecrã, Toque e Rede**. Cada categoria abre a sua secção; todos os
+módulos mantêm Ativar / Desativar reversível.
+
+- **Sistema → Debloat**: lista completa de pacotes com busca e filtros
+  (todos, sistema, utilizador, desativados, removidos), etiquetas
+  **Safe / Caution / Core**, revisão antes de aplicar, snapshot antes de
+  mudanças arriscadas e desfazer por pacote. Pacotes protegidos (framework,
+  System UI, Settings, telefone, instaladores, Shizuku, launcher e teclado
+  atuais) são recusados. Toque num app para: desativar/ativar, suspender,
+  parar, limpar dados, notificações, 2º plano, abrir definições.
+- **Sistema → Limpar caches**: apara caches de todos os apps
+  (`pm trim-caches`) medindo o espaço livre antes/depois, e limpa o cache
+  de apps selecionados (`pm clear-cache`).
+- **Ecrã → Resolução**: mudar resolução/DPI (`wm size` / `wm density`) com
+  valores predefinidos, personalizado e restaurar padrão.
+- **Toque**: velocidade do ponteiro, atraso de toque longo e animações de
+  janela, com reversão dos valores originais.
+- **Bateria**: bateria adaptável e restrição de apps em 2º plano (AppOps).
+- **Rede**: dados móveis, Wi-Fi e bloqueio de dados em 2º plano por app.
+- **Idiomas**: português (padrão) e inglês, com seletor no ecrã principal.
+- **Registo de comandos**: cada comando executado mostra o comando exato,
+  a saída e o veredito (aplicado / não aplicado / recusado / falhou),
+  com copiar/partilhar a um toque.
+
 ## Requisitos
 
 - Android 8.0 ou superior.
