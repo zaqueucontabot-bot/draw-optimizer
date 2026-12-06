@@ -17,6 +17,7 @@ class ResolutionActivity : AppCompatActivity() {
     private lateinit var currentView: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeHelper.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_resolution)
         currentView = findViewById(R.id.res_current)
@@ -28,9 +29,9 @@ class ResolutionActivity : AppCompatActivity() {
             R.id.btn_res_1440 to Pair("1440x2560", "560"),
         )
         for ((viewId, size) in presets) {
-            findViewById<Button>(viewId).setOnClickListener { applyResolution(size.first, size.second) }
+            findViewById<Button>(viewId).also { AnimHelper.attachPress(it) }.setOnClickListener { applyResolution(size.first, size.second) }
         }
-        findViewById<Button>(R.id.btn_res_custom).setOnClickListener {
+        findViewById<Button>(R.id.btn_res_custom).also { AnimHelper.attachPress(it) }.setOnClickListener {
             val size = findViewById<EditText>(R.id.input_res_size).text.toString().trim()
             val density = findViewById<EditText>(R.id.input_res_density).text.toString().trim()
             if (size.matches(Regex("""\d+x\d+""")) && density.matches(Regex("""\d+"""))) {
@@ -39,7 +40,7 @@ class ResolutionActivity : AppCompatActivity() {
                 Toast.makeText(this, "1080x2400 / 420", Toast.LENGTH_SHORT).show()
             }
         }
-        findViewById<Button>(R.id.btn_res_restore).setOnClickListener { restoreDefault() }
+        findViewById<Button>(R.id.btn_res_restore).also { AnimHelper.attachPress(it) }.setOnClickListener { restoreDefault() }
 
         refreshCurrent()
     }

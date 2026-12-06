@@ -18,6 +18,7 @@ class PluginsActivity : AppCompatActivity() {
     private val prefsName = "draw_optimizer_prefs"
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeHelper.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_plugins)
         findViewById<TextView>(R.id.plugins_title).text = getString(R.string.plugins_title)
@@ -34,7 +35,11 @@ class PluginsActivity : AppCompatActivity() {
             row.findViewById<TextView>(R.id.plugin_desc).text = getString(plugin.descRes)
             val toggle = row.findViewById<ToggleButton>(R.id.plugin_toggle)
             toggle.isChecked = isEnabled(plugin.id)
-            toggle.setOnCheckedChangeListener { _, checked -> applyPlugin(plugin, checked) }
+            AnimHelper.attachPress(toggle)
+            toggle.setOnCheckedChangeListener { _, checked ->
+                AnimHelper.pop(toggle)
+                applyPlugin(plugin, checked)
+            }
             container.addView(row)
         }
         AnimHelper.enterStagger(container)

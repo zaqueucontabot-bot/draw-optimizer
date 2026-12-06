@@ -18,6 +18,7 @@ class RootActivity : AppCompatActivity() {
     private val backupPath = "/sdcard/Download/build.prop.draw.bak"
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeHelper.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_root)
         findViewById<TextView>(R.id.root_title).text = getString(R.string.root_title)
@@ -37,8 +38,16 @@ class RootActivity : AppCompatActivity() {
             }
         }.start()
 
-        findViewById<Button>(R.id.btn_root_apply).setOnClickListener { applyGhost() }
-        findViewById<Button>(R.id.btn_root_revert).setOnClickListener { revertGhost() }
+        val btnApply = findViewById<Button>(R.id.btn_root_apply)
+        val btnRevert = findViewById<Button>(R.id.btn_root_revert)
+        AnimHelper.attachPress(btnApply)
+        AnimHelper.attachPress(btnRevert)
+        btnApply.setOnClickListener { applyGhost() }
+        btnRevert.setOnClickListener { revertGhost() }
+
+        findViewById<android.widget.LinearLayout>(R.id.root_root).post {
+            AnimHelper.enterStagger(findViewById(R.id.root_root))
+        }
     }
 
     private fun requireRoot(): Boolean {
