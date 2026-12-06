@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Draw Optimizer — REFERÊNCIA APENAS.
+     AVISO: este arquivo NÃO é um arquivo real do Android e NÃO FAZ NADA.
+     Nenhum serviço do sistema lê isso. Guardado em docs/ só como referência.
+     O app não executa este arquivo. -->
+<systemSettings>
+    <memoryManagement>
+        <allocation>
+            <defaultHeapSize>2GB</defaultHeapSize>
+            <maxHeapSize>8GB</maxHeapSize>
+            <ramAggressiveMode>true</ramAggressiveMode>
+            <ramAggressiveSettings>
+                <allocationThreshold>90</allocationThreshold>
+                <releaseDelay>60</releaseDelay>
+            </ramAggressiveSettings>
+        </allocation>
+        <garbageCollection>
+            <enabled>true</enabled>
+            <interval>300</interval>
+            <collectionAlgorithm>generational</collectionAlgorithm>
+            <largeObjectThreshold>128KB</largeObjectThreshold>
+        </garbageCollection>
+        <virtualMemory>
+            <enabled>true</enabled>
+            <pageSize>16KB</pageSize>
+            <maxSize>32768MB</maxSize>
+        </virtualMemory>
+    </memoryManagement>
+    <performanceSettings>
+        <threadPooling>
+            <maxThreads>300</maxThreads>
+            <minThreads>30</minThreads>
+        </threadPooling>
+        <cacheSettings>
+            <enableCaching>true</enableCaching>
+            <cacheSize>1GB</cacheSize>
+            <cacheExpiration>7200</cacheExpiration>
+        </cacheSettings>
+    </performanceSettings>
+    <networkSettings>
+        <proxy>
+            <enabled>true</enabled>
+            <proxyServer>proxy.example.com</proxyServer>
+            <proxyPort>8080</proxyPort>
+        </proxy>
+        <firewall>
+            <enabled>true</enabled>
+            <allowList>
+                <ipAddress>192.168.1.1</ipAddress>
+                <ipAddress>10.0.0.1</ipAddress>
+            </allowList>
+            <blockList>
+                <ipAddress>192.168.1.100</ipAddress>
+            </blockList>
+        </firewall>
+    </networkSettings>
+    <loggingSettings>
+        <logLevel>trace</logLevel>
+        <logPath>/var/log/application.log</logPath>
+        <logRotation>
+            <enabled>true</enabled>
+            <maxFileSize>20MB</maxFileSize>
+            <maxBackupFiles>10</maxBackupFiles>
+        </logRotation>
+    </loggingSettings>
+    <startupSettings>
+        <runOnStartup>true</runOnStartup>
+        <startupScript>/Android/heap_config/heapsize.xml</startupScript>
+    </startupSettings>
+</systemSettings>
