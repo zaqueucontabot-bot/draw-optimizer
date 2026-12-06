@@ -1,0 +1,3 @@
+# Draw Optimizer — Octacore: comandos
+# Install: sh /sdcard/Octacore/Octacore_Boost.sh
+# Remove:  sh /sdcard/Octacore/Remove.sh
