@@ -22,6 +22,34 @@ class ModulesActivity : AppCompatActivity() {
         const val CAT_OPTIMIZE = "optimize"
         const val CAT_GAMES = "games"
         const val CAT_SYSTEM = "system"
+
+        /** Em que categoria vive um módulo (para abrir os Favoritos). */
+        fun findCategoryForModule(moduleId: String): String? {
+            for (category in listOf(CAT_OPTIMIZE, CAT_GAMES, CAT_SYSTEM)) {
+                if (modulesForStatic(category).any { it.enableFile == moduleId }) return category
+            }
+            return null
+        }
+
+        private fun modulesForStatic(category: String): List<Module> = when (category) {
+            CAT_OPTIMIZE -> listOf(
+                Module("Performance Brevent", "brevent/ativar.txt", "brevent/excluir.txt", false),
+                Module("Ghost — RAM / sistema", "ghost/adicionar.txt", "ghost/remover.txt", false),
+                Module("Xzen Performance", "xzen/on.sh", "xzen/off.sh", false),
+                Module("Chipset Exynos", "chipset/exynos_boost.sh", "chipset/exynos_remove.sh", false),
+                Module("Chipset Kirin", "chipset/kirin_boost.sh", "chipset/kirin_remove.sh", false),
+                Module("Chipset Mediatek", "chipset/mediatek_boost.sh", "chipset/mediatek_remove.sh", false),
+                Module("Chipset Octacore", "chipset/octacore_boost.sh", "chipset/octacore_remove.sh", false),
+                Module("Chipset Snapdragon", "chipset/snapdragon_boost.sh", "chipset/snapdragon_remove.sh", false),
+                Module("Chipset Unisoc", "chipset/unisoc_boost.sh", "chipset/unisoc_remove.sh", false),
+            )
+            CAT_GAMES -> listOf(
+                Module("Gaming (Free Fire / ML / PUBG / etc.)", "gaming/gaming.sh", null, false),
+            )
+            else -> listOf(
+                Module("Apps do sistema", "apps/ativar.sh", "apps/desativar.sh", true),
+            )
+        }
     }
 
     private data class Module(
@@ -29,28 +57,11 @@ class ModulesActivity : AppCompatActivity() {
         val enableFile: String,
         val disableFile: String?,
         val confirmBeforeEnable: Boolean,
-    )
-
-    private fun modulesFor(category: String): List<Module> = when (category) {
-        CAT_OPTIMIZE -> listOf(
-            Module("Performance Brevent", "brevent/ativar.txt", "brevent/excluir.txt", false),
-            Module("Ghost — RAM / sistema", "ghost/adicionar.txt", "ghost/remover.txt", false),
-            Module("Ghost — build.prop (exige root)", "ghost/script_ram.sh", null, false),
-            Module("Xzen Performance", "xzen/on.sh", "xzen/off.sh", false),
-            Module("Chipset Exynos", "chipset/exynos_boost.sh", "chipset/exynos_remove.sh", false),
-            Module("Chipset Kirin", "chipset/kirin_boost.sh", "chipset/kirin_remove.sh", false),
-            Module("Chipset Mediatek", "chipset/mediatek_boost.sh", "chipset/mediatek_remove.sh", false),
-            Module("Chipset Octacore", "chipset/octacore_boost.sh", "chipset/octacore_remove.sh", false),
-            Module("Chipset Snapdragon", "chipset/snapdragon_boost.sh", "chipset/snapdragon_remove.sh", false),
-            Module("Chipset Unisoc", "chipset/unisoc_boost.sh", "chipset/unisoc_remove.sh", false),
-        )
-        CAT_GAMES -> listOf(
-            Module("Gaming (Free Fire / ML / PUBG / etc.)", "gaming/gaming.sh", null, false),
-        )
-        else -> listOf(
-            Module("Apps do sistema", "apps/ativar.sh", "apps/desativar.sh", true),
-        )
+    ) {
+        val id: String get() = enableFile
     }
+
+    private fun modulesFor(category: String): List<Module> = modulesForStatic(category)
 
     private fun titleFor(category: String): Int = when (category) {
         CAT_OPTIMIZE -> R.string.cat_optimize
@@ -63,15 +74,22 @@ class ModulesActivity : AppCompatActivity() {
         setContentView(R.layout.activity_modules)
         val category = intent.getStringExtra(EXTRA_CATEGORY) ?: CAT_OPTIMIZE
         findViewById<TextView>(R.id.modules_title).text = getString(titleFor(category))
+        findViewById<View>(R.id.meteor_bg)?.let {
+            it.visibility = if (MeteorView.isEnabled(this)) View.VISIBLE else View.GONE
+        }
 
         if (category == CAT_SYSTEM) {
             findViewById<Button>(R.id.btn_open_debloat).apply {
                 visibility = View.VISIBLE
-                setOnClickListener { startActivity(Intent(this@ModulesActivity, DebloatActivity::class.java)) }
+                setOnClickListener {
+                    AnimHelper.go(this@ModulesActivity, Intent(this@ModulesActivity, DebloatActivity::class.java))
+                }
             }
             findViewById<Button>(R.id.btn_open_cache).apply {
                 visibility = View.VISIBLE
-                setOnClickListener { startActivity(Intent(this@ModulesActivity, CacheActivity::class.java)) }
+                setOnClickListener {
+                    AnimHelper.go(this@ModulesActivity, Intent(this@ModulesActivity, CacheActivity::class.java))
+                }
             }
         }
 
@@ -81,11 +99,23 @@ class ModulesActivity : AppCompatActivity() {
             row.findViewById<TextView>(R.id.module_title).text = module.title
             val btnOn = row.findViewById<Button>(R.id.btn_enable)
             val btnOff = row.findViewById<Button>(R.id.btn_disable)
+            val btnFav = row.findViewById<Button>(R.id.btn_fav)
             btnOn.setOnClickListener { runModule(module, enable = true) }
             btnOff.isEnabled = module.disableFile != null
             btnOff.setOnClickListener { runModule(module, enable = false) }
+            btnFav.text = if (FavoritesStore.isFavorite(this, "module", module.id)) "★" else "☆"
+            btnFav.setOnClickListener {
+                val nowFav = FavoritesStore.toggle(this, "module", module.id, module.title)
+                btnFav.text = if (nowFav) "★" else "☆"
+                Toast.makeText(
+                    this,
+                    if (nowFav) R.string.fav_added else R.string.fav_removed,
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
             container.addView(row)
         }
+        AnimHelper.enterStagger(container)
     }
 
     private fun runModule(module: Module, enable: Boolean) {
