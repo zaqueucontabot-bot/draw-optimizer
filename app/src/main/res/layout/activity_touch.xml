@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/touch_title"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="@color/on_surface" />
+        <TextView
+            android:id="@+id/touch_speed_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:textColor="@color/on_surface" />
+        <SeekBar
+            android:id="@+id/touch_speed_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/touch_longpress"
+            android:textColor="@color/on_surface" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/btn_longpress_250"
+                style="@style/Widget.DrawOptimizer.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="250 ms" />
+            <Button
+                android:id="@+id/btn_longpress_400"
+                style="@style/Widget.DrawOptimizer.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="400 ms" />
+        </LinearLayout>
+        <EditText
+            android:id="@+id/input_longpress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="100–1000 ms"
+            android:inputType="number"
+            android:textColor="@color/on_surface"
+            android:textColorHint="@color/on_surface_muted" />
+        <Button
+            android:id="@+id/btn_longpress_custom"
+            style="@style/Widget.DrawOptimizer.Button.Outline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/apply_btn" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/touch_anim"
+            android:textColor="@color/on_surface" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/btn_anim_off"
+                style="@style/Widget.DrawOptimizer.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/touch_anim_off" />
+            <Button
+                android:id="@+id/btn_anim_on"
+                style="@style/Widget.DrawOptimizer.Button.Outline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="@string/touch_anim_on" />
+        </LinearLayout>
+        <Button
+            android:id="@+id/btn_touch_revert"
+            style="@style/Widget.DrawOptimizer.Button.Accent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/touch_revert" />
+    </LinearLayout>
+</ScrollView>
