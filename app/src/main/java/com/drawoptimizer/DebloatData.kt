@@ -5,15 +5,16 @@ import android.content.Intent
 import android.view.inputmethod.InputMethodManager
 
 /**
- * Guarda central do debloat: recusa mexer em pacotes protegidos e
- * classifica cada pacote do sistema em Safe / Caution / Core.
+ * Guarda central do debloat: classifica cada pacote em Safe /
+ * Caution / Core, com uma explicação curta por app, e bloqueia
+ * totalmente só o núcleo crítico (desativar isto parte o sistema).
  * Isto é uma orientação, não uma garantia — o utilizador revê tudo antes.
  */
 object DebloatData {
 
     enum class Risk { SAFE, CAUTION, CORE }
 
-    /** Pacotes que nunca podem ser mexidos (nomes exatos). */
+    /** Núcleo crítico: nunca mexer (nomes exatos). */
     private val coreExact = setOf(
         "android",
         "com.android.systemui",
@@ -72,6 +73,29 @@ object DebloatData {
         "com.zhiliaoapp.musically",
     )
 
+    /**
+     * Bloqueio total: estes pacotes não podem ser desativados nem
+     * desinstalados de forma nenhuma — desativar parte o sistema,
+     * o arranque ou o próprio Draw Optimizer.
+     */
+    private val hardBlockedExact = setOf(
+        "android",
+        "com.android.systemui",
+        "com.android.settings",
+        "com.android.phone",
+        "com.android.server.telecom",
+        "com.android.dialer",
+        "com.android.packageinstaller",
+        "com.google.android.packageinstaller",
+        "com.android.vending",
+        "moe.shizuku.privileged.api",
+        "com.drawoptimizer",
+        "com.android.providers.settings",
+        "com.android.providers.media",
+        "com.android.providers.downloads",
+        "com.android.providers.telephony",
+    )
+
     /** Launcher e teclado atuais — detetados no aparelho, nunca mexer. */
     fun protectedDynamic(context: Context): Set<String> {
         val out = mutableSetOf<String>()
@@ -95,4 +119,53 @@ object DebloatData {
 
     fun isProtected(pkg: String, dynamicProtected: Set<String>): Boolean =
         riskOf(pkg, dynamicProtected) == Risk.CORE
+
+    /** Bloqueio total (nem com aviso forte se pode mexer). */
+    fun isHardBlocked(pkg: String, dynamicProtected: Set<String>): Boolean =
+        pkg in hardBlockedExact || pkg in dynamicProtected ||
+            corePrefixes.any { pkg.startsWith(it) }
+
+    /** Explicação curta do risco de cada app (recurso de string). */
+    fun riskExplainRes(pkg: String, dynamicProtected: Set<String>): Int {
+        if (isHardBlocked(pkg, dynamicProtected)) return R.string.debloat_exp_core_hard
+        for ((prefix, res) in explainPatterns) {
+            if (pkg.startsWith(prefix)) return res
+        }
+        return when (riskOf(pkg, dynamicProtected)) {
+            Risk.SAFE -> R.string.debloat_exp_safe
+            Risk.CAUTION -> R.string.debloat_exp_caution
+            Risk.CORE -> R.string.debloat_exp_core
+        }
+    }
+
+    /** Explicações por família de apps (prefixo -> string). */
+    private val explainPatterns = listOf(
+        "com.facebook." to R.string.debloat_exp_meta,
+        "com.meta." to R.string.debloat_exp_meta,
+        "com.instagram.android" to R.string.debloat_exp_meta,
+        "com.samsung.android.game." to R.string.debloat_exp_samsung_game,
+        "com.samsung.android.bixby." to R.string.debloat_exp_bixby,
+        "com.samsung.android.email" to R.string.debloat_exp_samsung_email,
+        "com.samsung.android.app.sbrowser" to R.string.debloat_exp_samsung_browser,
+        "com.miui.player" to R.string.debloat_exp_miui_media,
+        "com.miui.videoplayer" to R.string.debloat_exp_miui_media,
+        "com.xiaomi.mipicks" to R.string.debloat_exp_miui_store,
+        "com.google.android.apps.photos" to R.string.debloat_exp_google_photos,
+        "com.google.android.youtube" to R.string.debloat_exp_google_media,
+        "com.google.android.apps.maps" to R.string.debloat_exp_google_maps,
+        "com.google.android.gm" to R.string.debloat_exp_google_mail,
+        "com.google.android.apps.docs" to R.string.debloat_exp_google_docs,
+        "com.netflix.mediaclient" to R.string.debloat_exp_streaming,
+        "com.spotify.music" to R.string.debloat_exp_streaming,
+        "com.microsoft.office." to R.string.debloat_exp_microsoft,
+        "com.microsoft.skydrive" to R.string.debloat_exp_microsoft,
+        "com.microsoft.teams" to R.string.debloat_exp_microsoft,
+        "com.tiktok" to R.string.debloat_exp_social,
+        "com.zhiliaoapp.musically" to R.string.debloat_exp_social,
+        "com.twitter.android" to R.string.debloat_exp_social,
+        "com.snapchat.android" to R.string.debloat_exp_social,
+        "com.linkedin.android" to R.string.debloat_exp_social,
+        "com.amazon." to R.string.debloat_exp_amazon,
+        "com.booking" to R.string.debloat_exp_booking,
+    )
 }

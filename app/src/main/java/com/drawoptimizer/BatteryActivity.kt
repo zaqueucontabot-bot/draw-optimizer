@@ -16,23 +16,24 @@ class BatteryActivity : AppCompatActivity() {
     private lateinit var stateView: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeHelper.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_battery)
         stateView = findViewById(R.id.batt_state)
 
-        findViewById<Button>(R.id.btn_batt_on).setOnClickListener {
+        findViewById<Button>(R.id.btn_batt_on).also { AnimHelper.attachPress(it) }.setOnClickListener {
             applyAdaptive(true)
         }
-        findViewById<Button>(R.id.btn_batt_off).setOnClickListener {
+        findViewById<Button>(R.id.btn_batt_off).also { AnimHelper.attachPress(it) }.setOnClickListener {
             applyAdaptive(false)
         }
-        findViewById<Button>(R.id.btn_bg_restrict).setOnClickListener {
+        findViewById<Button>(R.id.btn_bg_restrict).also { AnimHelper.attachPress(it) }.setOnClickListener {
             applyBackground(packageInput(), ignore = true)
         }
-        findViewById<Button>(R.id.btn_bg_allow).setOnClickListener {
+        findViewById<Button>(R.id.btn_bg_allow).also { AnimHelper.attachPress(it) }.setOnClickListener {
             applyBackground(packageInput(), ignore = false)
         }
-        findViewById<Button>(R.id.btn_bg_check).setOnClickListener { checkBackground() }
+        findViewById<Button>(R.id.btn_bg_check).also { AnimHelper.attachPress(it) }.setOnClickListener { checkBackground() }
     }
 
     private fun packageInput(): String =

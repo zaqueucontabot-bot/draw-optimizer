@@ -32,6 +32,7 @@ class CacheActivity : AppCompatActivity() {
     private lateinit var afterView: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeHelper.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_cache)
         beforeView = findViewById(R.id.cache_before)
@@ -53,8 +54,8 @@ class CacheActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        findViewById<Button>(R.id.btn_trim_all).setOnClickListener { trimAll() }
-        findViewById<Button>(R.id.btn_clear_selected).setOnClickListener { clearSelected() }
+        findViewById<Button>(R.id.btn_trim_all).also { AnimHelper.attachPress(it) }.setOnClickListener { trimAll() }
+        findViewById<Button>(R.id.btn_clear_selected).also { AnimHelper.attachPress(it) }.setOnClickListener { clearSelected() }
 
         Thread {
             allPackages = (PackageStore.listSystem() + PackageStore.listUser()).distinctBy { it.pkg }
