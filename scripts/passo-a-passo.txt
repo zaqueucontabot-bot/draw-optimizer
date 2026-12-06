@@ -1,0 +1,8 @@
+# Draw Optimizer — passo a passo
+# 1. Instalar o Brevent (ou usar o Shizuku, que é o que o app usa).
+# 2. Instalar os apps de otimização da Samsung (Good Guardians / App Booster /
+#    Thermal Guardian) — links originais removidos, baixe da loja oficial.
+# 3. Executar os comandos do módulo escolhido no app (Ativar).
+# 4. Limpar o cache.
+# 5. Reiniciar o celular.
+# 6. Para reverter, usar o botão Desativar do mesmo módulo no app.
