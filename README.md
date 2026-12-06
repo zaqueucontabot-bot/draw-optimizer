@@ -1,0 +1,71 @@
+# Draw Optimizer
+
+App Android de otimização via **Shizuku**, com **ativar e desativar por módulo**.
+Todos os créditos de terceiros foram trocados por **Draw Optimizer**.
+
+## O que faz
+
+Cada módulo tem um botão **Ativar** e um botão **Desativar**. Desativar reverte
+o que Ativar fez. Os scripts ficam em `scripts/` (e dentro do app, em
+`app/src/main/assets/scripts/`).
+
+Módulos:
+
+| Módulo | Ativar | Desativar |
+|---|---|---|
+| Apps do sistema | `scripts/apps/ativar.sh` | `scripts/apps/desativar.sh` |
+| Performance Brevent | `scripts/brevent/ativar.txt` | `scripts/brevent/excluir.txt` |
+| Ghost — RAM / sistema | `scripts/ghost/adicionar.txt` | `scripts/ghost/remover.txt` |
+| Ghost — build.prop | `scripts/ghost/script_ram.sh` | — (reverter é manual, ver abaixo) |
+| Xzen Performance | `scripts/xzen/on.sh` | `scripts/xzen/off.sh` |
+| Gaming | `scripts/gaming/gaming.sh` | reiniciar o celular |
+| Chipset Exynos / Kirin / Mediatek / Octacore / Snapdragon / Unisoc | `scripts/chipset/*_boost.sh` | `scripts/chipset/*_remove.sh` |
+
+## Requisitos
+
+- Android 8.0 ou superior.
+- **Shizuku** instalado e pareado (via ADB ou pareamento sem fio). É o Shizuku
+  que permite rodar `settings put`, `cmd` e `pm` sem root.
+- Sem root, só `settings put` e `cmd` têm efeito comprovável. A maioria dos
+  `setprop` (`ro.*`, `persist.*`) **não é alterada sem root**, e muitas
+  propriedades `debug.*` não correspondem a nenhuma configuração real.
+- O script de build.prop (`scripts/ghost/script_ram.sh`) **exige root** e
+  escreve em `/system/build.prop`, que é somente leitura no Android moderno.
+
+## Como usar
+
+1. Instale o APK (gerado pelo GitHub Actions, ver abaixo).
+2. Instale o app **Shizuku**, pareie via ADB e autorize o Draw Optimizer nele.
+3. Abra o Draw Optimizer, toque em "Verificar Shizuku" e depois em
+   "Autorizar no Shizuku".
+4. Toque em **Ativar** no módulo que quiser. Para reverter, toque em
+   **Desativar** no mesmo módulo. Reiniciar o celular também desfaz os
+   ajustes que não são persistentes.
+
+## Avisos de risco — leia antes de ativar
+
+- **Desativar proteção térmica é arriscado** para a bateria e o hardware.
+  Os módulos Xzen, Gaming e de chipset mexem em limites térmicos.
+- **Desativar apps desativa Play Store, Chrome e YouTube**, entre outros.
+  O app pede confirmação antes e oferece "Ativar apps" para reverter.
+- **O módulo Xzen desliga a localização** (`location_providers_allowed` e
+  `location_mode 0`) ao ativar. Para voltar, desative o módulo ou reative a
+  localização nas configurações do celular.
+- Os arquivos `docs/heapsize.xml` e `docs/ram_settings.xml` **não são
+  arquivos reais do Android** e não fazem nada — estão em `docs/` só como
+  referência, com esse aviso. Não são executados pelo app.
+- Os comandos originais foram corrigidos onde estavam quebrados (ver
+  `docs/known-issues.md`). Nenhum script baixa nada da internet, nem apaga
+  arquivos.
+
+## APK
+
+O APK é gerado pelo GitHub Actions (`.github/workflows/build-apk.yml`) a cada
+push na branch `main`. Baixe o artefato `draw-optimizer-debug-apk` na aba
+**Actions** do repositório. O APK de debug não é assinado para a Play Store.
+
+## Como reverter tudo
+
+Toque em **Desativar** em cada módulo ativado. Para o Gaming, reinicie o
+celular. Para o build.prop, a reversão é manual (remover as linhas
+adicionadas em `/system/build.prop`, com root).
