@@ -20,16 +20,6 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        run: |
-          SDK=/usr/local/lib/android/sdk
-          echo "ANDROID_HOME=$SDK" >> $GITHUB_ENV
-          echo "ANDROID_SDK_ROOT=$SDK" >> $GITHUB_ENV
-          if [ -d "$SDK/cmdline-tools/latest/bin" ]; then
-            echo "$SDK/cmdline-tools/latest/bin" >> $GITHUB_PATH
-            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-          fi
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v3
         with:
