@@ -1,0 +1,5 @@
+# Draw Optimizer — Fix Lag / Gaming: comandos
+# Install: sh /sdcard/Fix_Lag/Gaming.sh  (no app: botão Ativar do módulo Gaming)
+# Uninstall: reiniciar o celular.
+# O módulo diminui o lag dos jogos, melhorando RAM, internet, touch, GPU/CPU e FPS.
+# Créditos: Draw Optimizer
