@@ -1,0 +1,3 @@
+# Draw Optimizer — Unisoc: comandos
+# Install: sh /sdcard/Unisoc/Unisoc_Boost.sh
+# Remove:  sh /sdcard/Unisoc/Remove.sh
