@@ -1,0 +1,3 @@
+# Draw Optimizer — Kirin: comandos
+# Install: sh /sdcard/Kirin/Kirin_Boost.sh
+# Remove:  sh /sdcard/Kirin/Remove.sh
