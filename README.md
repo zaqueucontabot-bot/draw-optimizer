@@ -91,6 +91,27 @@ O APK é gerado pelo GitHub Actions (`.github/workflows/build-apk.yml`) a cada
 push na branch `main`. Baixe o artefato `draw-optimizer-debug-apk` na aba
 **Actions** do repositório. O APK de debug não é assinado para a Play Store.
 
+## Interface (v3)
+
+Tela principal estilo VOID ADB (modelo recriado com conteúdo próprio do
+Draw Optimizer), em vermelho e branco, com splash, animações e fundo de
+meteoros (desligável nas definições):
+
+- **Splash**: "Bem-vindo" + "criado por Draw", barra fina de progresso.
+- **Cartão do aparelho**: modelo, GPU, Hz do ecrã, Android, RAM e estado
+  do Shizuku.
+- **Botão grande LIGAR/DESLIGAR** + **perfis EXTREMO / EQUILIBRADO /
+  BATERIA / PERSONALIZADO**.
+- **Favoritos**: fixa módulos e ajustes com a estrela ★.
+- **Abas JOGOS / BOOST / GPU / CPU / ÁUDIO**: 22 ajustes com
+  Ativar/Desativar (animações, taxa de atualização, modo jogo por app,
+  turbo, ART, guardas de 2º plano, Doze, bateria, rede, DNS, áudio,
+  fstrim, temperatura).
+- **Plugins**: APO Performance, Frost Guard e G-Phantom (conteúdo próprio).
+- **Root separado**: só o Ghost build.prop vive na secção Root, com backup
+  automático e restauro; nada do resto do app usa root.
+- **Ícone**: olho roxo original (Draw Optimizer), em `icon-v3/`.
+
 ## Como reverter tudo
 
 Toque em **Desativar** em cada módulo ativado. Para o Gaming, reinicie o
