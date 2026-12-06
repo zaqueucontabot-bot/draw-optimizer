@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Draw Optimizer — REFERÊNCIA APENAS.
+     AVISO: este arquivo NÃO é um arquivo real do Android e NÃO FAZ NADA.
+     Nenhum serviço do sistema lê isso. Guardado em docs/ só como referência.
+     O app não executa este arquivo. -->
+<gameConfiguration>
+  <generalSettings>
+    <language>en_US</language>
+    <autoRunConfig>
+      <enableOnStartup>true</enableOnStartup>
+      <autoDetectGames>true</autoDetectGames>
+    </autoRunConfig>
+  </generalSettings>
+  <performanceSettings>
+    <fpsTarget>120</fpsTarget>
+    <graphicsQuality>
+      <overall>high</overall>
+      <antiAliasing>enabled</antiAliasing>
+      <textureQuality>ultra</textureQuality>
+      <shadows>medium</shadows>
+      <postProcessing>enabled</postProcessing>
+    </graphicsQuality>
+    <ramSwap>
+      <enabled>true</enabled>
+      <allocationSize>4096</allocationSize>
+    </ramSwap>
+    <gameMode>
+      <enabled>true</enabled>
+      <sensitivity>medium</sensitivity>
+      <advancedControls>
+        <aimAssist>true</aimAssist>
+      </advancedControls>
+    </gameMode>
+  </performanceSettings>
+  <displaySettings>
+    <resolution>480p</resolution>
+    <refreshRate>120</refreshRate>
+    <brightness>medium</brightness>
+    <adaptiveBrightness>true</adaptiveBrightness>
+    <hdr>
+      <enabled>true</enabled>
+      <mode>auto</mode>
+    </hdr>
+  </displaySettings>
+  <inputSettings>
+    <touchConfig>
+      <sensitivity>medium</sensitivity>
+      <gestureControls>
+        <swipeToRotate>true</swipeToRotate>
+        <pinchToZoom>true</pinchToZoom>
+      </gestureControls>
+      <vibration>
+        <enabled>true</enabled>
+        <strength>medium</strength>
+      </vibration>
+    </touchConfig>
+  </inputSettings>
+  <audioSettings>
+    <masterVolume>80</masterVolume>
+    <sfxVolume>70</sfxVolume>
+    <musicVolume>60</musicVolume>
+    <voiceChat>
+      <volume>50</volume>
+      <inputDevice>default</inputDevice>
+    </voiceChat>
+  </audioSettings>
+  <networkSettings>
+    <pingThreshold>50</pingThreshold>
+    <serverSelection>auto</serverSelection>
+    <packetLossHandling>
+      <mode>adaptive</mode>
+      <threshold>5</threshold>
+    </packetLossHandling>
+  </networkSettings>
+  <startupSettings>
+    <runOnStartup>true</runOnStartup>
+    <startupScript>/Android/heap_config/ram_settings.xml</startupScript>
+  </startupSettings>
+</gameConfiguration>
