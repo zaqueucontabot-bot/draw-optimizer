@@ -21,6 +21,7 @@ class TweaksActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeHelper.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_tweaks)
         val category = intent.getStringExtra(EXTRA_CATEGORY) ?: Tweaks.CAT_BOOST
@@ -37,6 +38,9 @@ class TweaksActivity : AppCompatActivity() {
             val btnOn = row.findViewById<Button>(R.id.btn_enable)
             val btnOff = row.findViewById<Button>(R.id.btn_disable)
             val btnFav = row.findViewById<Button>(R.id.btn_fav)
+            AnimHelper.attachPress(btnOn)
+            AnimHelper.attachPress(btnOff)
+            AnimHelper.attachPress(btnFav)
             if (tweak.oneShot) {
                 btnOn.text = getString(R.string.run_now)
                 btnOff.visibility = View.GONE
@@ -49,6 +53,7 @@ class TweaksActivity : AppCompatActivity() {
                     this, "tweak", tweak.id, getString(tweak.titleRes),
                 )
                 updateFavLabel(btnFav, tweak)
+                AnimHelper.pop(btnFav)
                 Toast.makeText(
                     this,
                     if (nowFav) R.string.fav_added else R.string.fav_removed,

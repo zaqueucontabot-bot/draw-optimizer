@@ -21,6 +21,7 @@ class TouchActivity : AppCompatActivity() {
     private val prefsName = "draw_optimizer_prefs"
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeHelper.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_touch)
 
@@ -45,20 +46,20 @@ class TouchActivity : AppCompatActivity() {
             }
         })
 
-        findViewById<Button>(R.id.btn_longpress_250).setOnClickListener {
+        findViewById<Button>(R.id.btn_longpress_250).also { AnimHelper.attachPress(it) }.setOnClickListener {
             applySetting("secure", "long_press_timeout", 250)
         }
-        findViewById<Button>(R.id.btn_longpress_400).setOnClickListener {
+        findViewById<Button>(R.id.btn_longpress_400).also { AnimHelper.attachPress(it) }.setOnClickListener {
             applySetting("secure", "long_press_timeout", 400)
         }
-        findViewById<Button>(R.id.btn_longpress_custom).setOnClickListener {
+        findViewById<Button>(R.id.btn_longpress_custom).also { AnimHelper.attachPress(it) }.setOnClickListener {
             val v = findViewById<EditText>(R.id.input_longpress).text.toString().trim().toIntOrNull()
             if (v != null && v in 100..1000) applySetting("secure", "long_press_timeout", v)
         }
 
-        findViewById<Button>(R.id.btn_anim_off).setOnClickListener { setAnimations("0") }
-        findViewById<Button>(R.id.btn_anim_on).setOnClickListener { setAnimations("1") }
-        findViewById<Button>(R.id.btn_touch_revert).setOnClickListener { revertAll() }
+        findViewById<Button>(R.id.btn_anim_off).also { AnimHelper.attachPress(it) }.setOnClickListener { setAnimations("0") }
+        findViewById<Button>(R.id.btn_anim_on).also { AnimHelper.attachPress(it) }.setOnClickListener { setAnimations("1") }
+        findViewById<Button>(R.id.btn_touch_revert).also { AnimHelper.attachPress(it) }.setOnClickListener { revertAll() }
     }
 
     private fun saveOriginal(namespace: String, key: String) {
