@@ -17,16 +17,17 @@ class NetworkActivity : AppCompatActivity() {
     private lateinit var stateView: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeHelper.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_network)
         stateView = findViewById(R.id.net_state)
 
-        findViewById<Button>(R.id.btn_data_on).setOnClickListener { runSvc("svc data enable") }
-        findViewById<Button>(R.id.btn_data_off).setOnClickListener { runSvc("svc data disable") }
-        findViewById<Button>(R.id.btn_wifi_on).setOnClickListener { runSvc("svc wifi enable") }
-        findViewById<Button>(R.id.btn_wifi_off).setOnClickListener { runSvc("svc wifi disable") }
-        findViewById<Button>(R.id.btn_net_block).setOnClickListener { applyBlock(block = true) }
-        findViewById<Button>(R.id.btn_net_unblock).setOnClickListener { applyBlock(block = false) }
+        findViewById<Button>(R.id.btn_data_on).also { AnimHelper.attachPress(it) }.setOnClickListener { runSvc("svc data enable") }
+        findViewById<Button>(R.id.btn_data_off).also { AnimHelper.attachPress(it) }.setOnClickListener { runSvc("svc data disable") }
+        findViewById<Button>(R.id.btn_wifi_on).also { AnimHelper.attachPress(it) }.setOnClickListener { runSvc("svc wifi enable") }
+        findViewById<Button>(R.id.btn_wifi_off).also { AnimHelper.attachPress(it) }.setOnClickListener { runSvc("svc wifi disable") }
+        findViewById<Button>(R.id.btn_net_block).also { AnimHelper.attachPress(it) }.setOnClickListener { applyBlock(block = true) }
+        findViewById<Button>(R.id.btn_net_unblock).also { AnimHelper.attachPress(it) }.setOnClickListener { applyBlock(block = false) }
     }
 
     private fun packageInput(): String =

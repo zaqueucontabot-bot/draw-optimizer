@@ -26,6 +26,7 @@ import java.util.Locale
 class LogActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeHelper.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_log)
         val recycler = findViewById<RecyclerView>(R.id.log_list)
@@ -63,6 +64,8 @@ class LogActivity : AppCompatActivity() {
             h.verdict.text = "${getString(verdictRes)} (exit ${e.exitCode})"
             h.output.text = e.output.ifEmpty { "—" }
             val full = "${h.cmd.text}\n${h.verdict.text}\n${e.output}"
+            AnimHelper.attachPress(h.btnCopy)
+            AnimHelper.attachPress(h.btnShare)
             h.btnCopy.setOnClickListener {
                 val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 cm.setPrimaryClip(ClipData.newPlainText("draw-optimizer-log", full))

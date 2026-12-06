@@ -1,27 +1,33 @@
 package com.drawoptimizer
 
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
+import android.os.Environment
+import android.os.StatFs
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.RadioGroup
 import android.widget.Spinner
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.google.android.material.button.MaterialButton
 import rikka.shizuku.Shizuku
 
 /**
- * Draw Optimizer v3 — tela principal estilo VOID ADB (conteúdo próprio):
- * cartão do aparelho, botão grande LIGAR/DESLIGAR, perfis de otimização,
- * favoritos, abas JOGOS / BOOST / GPU / CPU / ÁUDIO e cartões de acesso.
- * Nada aqui roda como root direto: tudo passa pelo Shizuku (pareado via ADB).
+ * Draw Optimizer v4 — tela principal em preto e branco:
+ * cartão do aparelho com processador exato, botão grande
+ * LIGAR/DESLIGAR, perfis, favoritos, abas JOGOS / BOOST / GPU /
+ * CPU / ÁUDIO, desempenho ao vivo, detalhes do aparelho e cartões.
+ * Nada aqui roda como root direto: tudo passa pelo Shizuku.
  * O que exige root vive separado, na RootActivity.
  */
 class MainActivity : AppCompatActivity() {
@@ -52,6 +58,7 @@ class MainActivity : AppCompatActivity() {
     private val profileButtons = mutableMapOf<String, Button>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeHelper.apply(this)
         LanguageHelper.applySaved(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -70,19 +77,20 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_log).setOnClickListener {
             AnimHelper.go(this, Intent(this, LogActivity::class.java))
         }
+        findViewById<Button>(R.id.btn_clear_cache).setOnClickListener { clearCacheOneTap() }
 
         powerButton.setOnClickListener {
-            AnimHelper.press(powerButton)
             togglePower()
         }
+        AnimHelper.attachPress(powerButton)
 
         profileButtons[Profiles.EXTREME] = findViewById(R.id.btn_profile_extreme)
         profileButtons[Profiles.BALANCED] = findViewById(R.id.btn_profile_balanced)
         profileButtons[Profiles.BATTERY] = findViewById(R.id.btn_profile_battery)
         profileButtons[Profiles.CUSTOM] = findViewById(R.id.btn_profile_custom)
         for ((id, button) in profileButtons) {
+            AnimHelper.attachPress(button)
             button.setOnClickListener {
-                AnimHelper.press(button)
                 selectProfile(id)
             }
         }
@@ -95,8 +103,9 @@ class MainActivity : AppCompatActivity() {
             R.id.tab_audio to Tweaks.CAT_AUDIO,
         )
         for ((viewId, category) in tabs) {
-            findViewById<Button>(viewId).setOnClickListener { view ->
-                AnimHelper.press(view)
+            val tabView = findViewById<Button>(viewId)
+            AnimHelper.attachPress(tabView)
+            tabView.setOnClickListener { view ->
                 AnimHelper.go(
                     this,
                     Intent(this, TweaksActivity::class.java)
@@ -118,10 +127,14 @@ class MainActivity : AppCompatActivity() {
             R.id.card_touch to Intent(this, TouchActivity::class.java),
             R.id.card_battery to Intent(this, BatteryActivity::class.java),
             R.id.card_network to Intent(this, NetworkActivity::class.java),
+            R.id.card_perf to Intent(this, PerfActivity::class.java),
+            R.id.card_details to Intent(this, DeviceDetailsActivity::class.java),
+            R.id.card_account to Intent(this, AccountActivity::class.java),
         )
         for ((viewId, intent) in cards) {
-            findViewById<View>(viewId).setOnClickListener { view ->
-                AnimHelper.press(view)
+            val cardView = findViewById<View>(viewId)
+            AnimHelper.attachPress(cardView, 0.97f)
+            cardView.setOnClickListener { view ->
                 AnimHelper.go(this, intent)
             }
         }
@@ -155,6 +168,24 @@ class MainActivity : AppCompatActivity() {
         }
         meteorView.visibility = if (MeteorView.isEnabled(this)) View.VISIBLE else View.GONE
 
+        val appearanceGroup = findViewById<RadioGroup>(R.id.appearance_group)
+        when (ThemeHelper.getAppearance(this)) {
+            ThemeHelper.APPEARANCE_AMOLED -> appearanceGroup.check(R.id.radio_appearance_amoled)
+            ThemeHelper.APPEARANCE_AMOLED_VIDEO -> appearanceGroup.check(R.id.radio_appearance_amoled_video)
+            else -> appearanceGroup.check(R.id.radio_appearance_glass)
+        }
+        appearanceGroup.setOnCheckedChangeListener { _, checkedId ->
+            val mode = when (checkedId) {
+                R.id.radio_appearance_amoled -> ThemeHelper.APPEARANCE_AMOLED
+                R.id.radio_appearance_amoled_video -> ThemeHelper.APPEARANCE_AMOLED_VIDEO
+                else -> ThemeHelper.APPEARANCE_GLASS
+            }
+            if (mode != ThemeHelper.getAppearance(this)) {
+                ThemeHelper.setAppearance(this, mode)
+                recreate()
+            }
+        }
+
         Shizuku.addRequestPermissionResultListener(shizukuListener)
         updateShizukuStatus()
         updateProfileChips()
@@ -181,23 +212,62 @@ class MainActivity : AppCompatActivity() {
     private fun fillDeviceCard() {
         val info = DeviceInfo.get(this)
         findViewById<TextView>(R.id.dev_model).text = info.model
+        findViewById<TextView>(R.id.dev_cpu).text = info.cpu
         findViewById<TextView>(R.id.dev_gpu).text = info.gpu
         findViewById<TextView>(R.id.dev_hz).text = info.refreshHz
         findViewById<TextView>(R.id.dev_android).text = info.androidVersion
         findViewById<TextView>(R.id.dev_ram).text = info.ram
+        findViewById<TextView>(R.id.dev_storage).text = info.storage
+    }
+
+    /** Limpar cache de 1 toque na home (pm trim-caches via Shizuku). */
+    private fun clearCacheOneTap() {
+        if (!ShizukuShell.isPaired()) {
+            Toast.makeText(this, R.string.shizuku_not_paired, Toast.LENGTH_LONG).show()
+            return
+        }
+        if (!ShizukuShell.isAuthorized()) {
+            Toast.makeText(this, R.string.authorize_first, Toast.LENGTH_LONG).show()
+            return
+        }
+        Toast.makeText(this, R.string.cache_trim_running, Toast.LENGTH_SHORT).show()
+        Thread {
+            val before = freeBytes()
+            val result = ShizukuShell.run("pm trim-caches 2147483648")
+            val after = freeBytes()
+            val freed = if (before >= 0 && after >= 0) after - before else -1
+            runOnUiThread {
+                val verdict = if (result.ok) getString(R.string.verdict_applied) else getString(R.string.verdict_failed)
+                val freedText = if (freed >= 0) DeviceInfo.formatBytes(freed) else "?"
+                Toast.makeText(this, "$verdict: ${getString(R.string.cache_cleared, freedText)}", Toast.LENGTH_LONG).show()
+            }
+        }.start()
+    }
+
+    private fun freeBytes(): Long = try {
+        StatFs(Environment.getDataDirectory().absolutePath).availableBytes
+    } catch (e: Exception) {
+        -1
     }
 
     private fun checkShizuku() {
         val ok = ShizukuShell.isPaired()
         updateShizukuStatus()
-        if (!ok) {
-            Toast.makeText(this, R.string.shizuku_not_paired, Toast.LENGTH_LONG).show()
-        }
+        if (!ok) showPairingHelp()
+    }
+
+    /** Passos claros para parear: o Shizuku tem de estar a correr primeiro. */
+    private fun showPairingHelp() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.shizuku_how_title)
+            .setMessage(R.string.shizuku_how_msg)
+            .setPositiveButton(R.string.ok_btn, null)
+            .show()
     }
 
     private fun requestShizuku() {
         if (!ShizukuShell.isPaired()) {
-            Toast.makeText(this, R.string.shizuku_not_paired, Toast.LENGTH_LONG).show()
+            showPairingHelp()
             return
         }
         if (ShizukuShell.isAuthorized()) {
@@ -213,7 +283,7 @@ class MainActivity : AppCompatActivity() {
                 ContextCompat.getColor(this, R.color.ok)
             ShizukuShell.isPaired() -> getString(R.string.dev_shizuku_pending) to
                 ContextCompat.getColor(this, R.color.warn)
-            else -> getString(R.string.shizuku_not_paired) to
+            else -> getString(R.string.dev_shizuku_not_paired) to
                 ContextCompat.getColor(this, R.color.danger)
         }
         statusView.text = text
@@ -224,8 +294,8 @@ class MainActivity : AppCompatActivity() {
         val selected = Profiles.selected(this)
         val activeBg = ContextCompat.getColor(this, R.color.chip_bg_active)
         val inactiveBg = ContextCompat.getColor(this, R.color.chip_bg)
-        val activeText = Color.WHITE
-        val inactiveText = ContextCompat.getColor(this, R.color.primary)
+        val activeText = Color.BLACK
+        val inactiveText = ContextCompat.getColor(this, R.color.on_surface)
         for ((id, button) in profileButtons) {
             if (id == selected) {
                 button.backgroundTintList = ColorStateList.valueOf(activeBg)
@@ -237,12 +307,34 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Pop de mola no chip do perfil recém-selecionado (chamado após selectProfile). */
+    private fun popSelectedProfileChip() {
+        profileButtons[Profiles.selected(this)]?.let { AnimHelper.pop(it) }
+    }
+
     private fun updatePowerUI() {
         val on = Profiles.isOn(this)
         powerButton.text = getString(if (on) R.string.power_off else R.string.power_on)
-        powerButton.backgroundTintList = ColorStateList.valueOf(
-            ContextCompat.getColor(this, if (on) R.color.ok else R.color.accent),
-        )
+        // Monocromático: ligado = branco com texto preto; desligado =
+        // preto puro com contorno branco subtil e texto branco.
+        val materialButton = powerButton as MaterialButton
+        val density = resources.displayMetrics.density
+        if (on) {
+            materialButton.backgroundTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(this, R.color.accent),
+            )
+            materialButton.setTextColor(ContextCompat.getColor(this, android.R.color.black))
+            materialButton.strokeWidth = 0
+        } else {
+            materialButton.backgroundTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(this, R.color.surface2),
+            )
+            materialButton.setTextColor(ContextCompat.getColor(this, R.color.on_surface))
+            materialButton.strokeColor = ColorStateList.valueOf(
+                ContextCompat.getColor(this, R.color.chip_stroke),
+            )
+            materialButton.strokeWidth = (2 * density).toInt()
+        }
         powerStatus.text = if (on) {
             val profile = Profiles.byId(Profiles.selected(this))
             val name = profile?.let { getString(it.nameRes) } ?: ""
@@ -257,6 +349,7 @@ class MainActivity : AppCompatActivity() {
     private fun selectProfile(id: String) {
         Profiles.select(this, id)
         updateProfileChips()
+        popSelectedProfileChip()
         if (id == Profiles.CUSTOM) {
             AnimHelper.go(
                 this,
@@ -312,8 +405,8 @@ class MainActivity : AppCompatActivity() {
         for (fav in favs) {
             val button = Button(this, null, 0, R.style.Widget_DrawOptimizer_Button_Outline)
             button.text = "★  ${fav.title}"
+            AnimHelper.attachPress(button)
             button.setOnClickListener {
-                AnimHelper.press(button)
                 openFavorite(fav)
             }
             val params = LinearLayout.LayoutParams(

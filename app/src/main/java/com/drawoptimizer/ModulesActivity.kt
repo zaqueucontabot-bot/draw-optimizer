@@ -70,6 +70,7 @@ class ModulesActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeHelper.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_modules)
         val category = intent.getStringExtra(EXTRA_CATEGORY) ?: CAT_OPTIMIZE
@@ -100,6 +101,9 @@ class ModulesActivity : AppCompatActivity() {
             val btnOn = row.findViewById<Button>(R.id.btn_enable)
             val btnOff = row.findViewById<Button>(R.id.btn_disable)
             val btnFav = row.findViewById<Button>(R.id.btn_fav)
+            AnimHelper.attachPress(btnOn)
+            AnimHelper.attachPress(btnOff)
+            AnimHelper.attachPress(btnFav)
             btnOn.setOnClickListener { runModule(module, enable = true) }
             btnOff.isEnabled = module.disableFile != null
             btnOff.setOnClickListener { runModule(module, enable = false) }
@@ -107,6 +111,7 @@ class ModulesActivity : AppCompatActivity() {
             btnFav.setOnClickListener {
                 val nowFav = FavoritesStore.toggle(this, "module", module.id, module.title)
                 btnFav.text = if (nowFav) "★" else "☆"
+                AnimHelper.pop(btnFav)
                 Toast.makeText(
                     this,
                     if (nowFav) R.string.fav_added else R.string.fav_removed,

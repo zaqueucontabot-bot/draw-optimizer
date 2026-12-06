@@ -31,14 +31,14 @@ class MeteorView @JvmOverloads constructor(
     private val random = Random(System.currentTimeMillis())
     private val meteors = mutableListOf<Meteor>()
     private val streakPaint = Paint().apply {
-        color = Color.parseColor("#E53935")
+        color = Color.parseColor("#FFFFFF")
         alpha = 55
         strokeWidth = 2.5f
         strokeCap = Paint.Cap.ROUND
         isAntiAlias = true
     }
     private val headPaint = Paint().apply {
-        color = Color.parseColor("#E53935")
+        color = Color.parseColor("#FFFFFF")
         alpha = 90
         isAntiAlias = true
     }
@@ -55,6 +55,11 @@ class MeteorView @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        if (!isEnabled(context)) {
+            visibility = View.GONE
+            return
+        }
+        visibility = View.VISIBLE
         if (width > 0 && height > 0 && meteors.isEmpty()) seed()
         running = true
         post(frame)
