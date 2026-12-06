@@ -1,5 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Draw Optimizer</string>
     <string name="shizuku_not_paired">Shizuku não pareado. Abra o app Shizuku e pareie via ADB / sem fio, depois toque em "Verificar Shizuku".</string>
     <string name="confirm_disable_apps">Isto desativa apps do sistema, incluindo Play Store, Chrome e YouTube. Tem certeza? Use "Ativar apps" para reverter.</string>
+
+    <string name="shizuku_ok">Shizuku: pareado e autorizado.</string>
+    <string name="shizuku_no_auth">Shizuku: pareado, sem autorização. Toque em "Autorizar no Shizuku".</string>
+    <string name="shizuku_authorized">Shizuku autorizado.</string>
+    <string name="shizuku_denied">Permissão do Shizuku negada. Autorize no app Shizuku.</string>
+    <string name="shizuku_already">Shizuku já autorizado.</string>
+    <string name="authorize_first">Autorize o Draw Optimizer no app Shizuku primeiro.</string>
+    <string name="btn_check">Verificar Shizuku</string>
+    <string name="btn_authorize">Autorizar no Shizuku</string>
+    <string name="hint_reversible">Cada módulo tem Ativar e Desativar. Desativar reverte o que Ativar fez. Reiniciar o celular também desfaz os ajustes que não são persistentes.</string>
+    <string name="language">Idioma / Language</string>
+    <string name="lang_pt">Português</string>
+    <string name="lang_en">English</string>
+    <string name="log_title">Registo de comandos</string>
+
+    <string name="cat_optimize">Otimização</string>
+    <string name="cat_games">Jogos</string>
+    <string name="cat_system">Sistema</string>
+    <string name="cat_battery">Bateria</string>
+    <string name="cat_screen">Ecrã</string>
+    <string name="cat_touch">Toque</string>
+    <string name="cat_network">Rede</string>
+    <string name="desc_optimize">Brevent, Ghost, Xzen e boost por chipset</string>
+    <string name="desc_games">Modo gaming (Free Fire, ML, PUBG…)</string>
+    <string name="desc_system">Apps do sistema, debloat e limpeza de cache</string>
+    <string name="desc_battery">Bateria adaptável e apps em 2º plano</string>
+    <string name="desc_screen">Resolução e DPI do ecrã</string>
+    <string name="desc_touch">Atraso do toque e precisão do ponteiro</string>
+    <string name="desc_network">Dados, Wi-Fi e rede por app</string>
+
+    <string name="enable">Ativar</string>
+    <string name="disable">Desativar</string>
+    <string name="loading">A carregar…</string>
+    <string name="search_hint">Buscar app ou pacote…</string>
+    <string name="filter_all">Todos</string>
+    <string name="filter_system">Sistema</string>
+    <string name="filter_user">Utilizador</string>
+    <string name="filter_disabled">Desativados</string>
+    <string name="filter_removed">Removidos</string>
+
+    <string name="debloat_title">Debloat</string>
+    <string name="debloat_hint">Selecione apps para desativar. Apps Core estão protegidos e não podem ser mexidos. Revise antes de aplicar — isto é uma orientação, não uma garantia.</string>
+    <string name="debloat_review">Rever antes de aplicar</string>
+    <string name="debloat_apply">Aplicar</string>
+    <string name="debloat_select_none">Selecione pelo menos um app.</string>
+    <string name="debloat_snapshot">Estado anterior guardado — pode desfazer por pacote.</string>
+    <string name="debloat_undo_ok">Restaurado.</string>
+    <string name="debloat_protected">Pacote protegido — não pode ser alterado.</string>
+    <string name="risk_safe">Safe</string>
+    <string name="risk_caution">Caution</string>
+    <string name="risk_core">Core</string>
+    <string name="debloat_result">%1$d aplicados, %2$d falharam.</string>
+    <string name="system_open_debloat">Abrir Debloat</string>
+    <string name="system_open_cache">Limpar caches</string>
+
+    <string name="cache_title">Limpar caches</string>
+    <string name="cache_before">Espaço livre antes: %1$s</string>
+    <string name="cache_after">Espaço livre depois: %1$s</string>
+    <string name="cache_freed">Libertados: %1$s</string>
+    <string name="cache_trim_all">Limpar caches de todos os apps</string>
+    <string name="cache_clear_sel">Limpar cache dos selecionados</string>
+    <string name="cache_none_sel">Selecione pelo menos um app.</string>
+    <string name="cache_trim_running">A limpar caches…</string>
+
+    <string name="res_title">Resolução</string>
+    <string name="res_current">Atual: %1$s · DPI %2$s</string>
+    <string name="res_restore">Restaurar padrão</string>
+    <string name="res_applied">Resolução aplicada.</string>
+    <string name="res_size_hint">Tamanho (ex.: 1080x2400)</string>
+    <string name="res_density_hint">DPI (ex.: 420)</string>
+    <string name="res_custom">Aplicar personalizado</string>
+
+    <string name="touch_title">Toque</string>
+    <string name="touch_speed">Velocidade do ponteiro: %1$d</string>
+    <string name="touch_longpress">Atraso de toque longo (ms)</string>
+    <string name="touch_anim">Animações de janela</string>
+    <string name="touch_revert">Reverter tudo</string>
+    <string name="touch_applied">Ajuste de toque aplicado.</string>
+    <string name="touch_anim_off">Desligar animações</string>
+    <string name="touch_anim_on">Ligar animações</string>
+
+    <string name="batt_title">Bateria</string>
+    <string name="batt_adaptive">Bateria adaptável</string>
+    <string name="batt_adaptive_on">Bateria adaptável ligada.</string>
+    <string name="batt_adaptive_off">Bateria adaptável desligada.</string>
+    <string name="batt_pkg_hint">Pacote (ex.: com.facebook.katana)</string>
+    <string name="batt_restrict">Restringir em 2º plano</string>
+    <string name="batt_allow">Permitir em 2º plano</string>
+    <string name="batt_state">Estado atual: %1$s</string>
+
+    <string name="net_title">Rede</string>
+    <string name="net_data">Dados móveis</string>
+    <string name="net_wifi">Wi-Fi</string>
+    <string name="net_block">Bloquear dados em 2º plano</string>
+    <string name="net_unblock">Desbloquear dados em 2º plano</string>
+    <string name="net_pkg_hint">Pacote (ex.: com.facebook.katana)</string>
+    <string name="net_state">Estado atual: %1$s</string>
+
+    <string name="log_empty">Ainda não há comandos registados.</string>
+    <string name="log_copy">Copiar</string>
+    <string name="log_share">Partilhar</string>
+    <string name="log_copied">Copiado.</string>
+
+    <string name="verdict_applied">Aplicado</string>
+    <string name="verdict_not_applied">Não aplicado</string>
+    <string name="verdict_denied">Recusado</string>
+    <string name="verdict_failed">Falhou</string>
+
+    <string name="confirm">Confirmar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="apply_btn">Aplicar</string>
+    <string name="restore_btn">Restaurar</string>
+    <string name="yes">Sim</string>
+
+    <string name="state_enabled">Ativo</string>
+    <string name="state_disabled">Desativado</string>
+    <string name="state_uninstalled">Removido</string>
+
+    <string name="dlg_confirm_title">Confirmar</string>
+    <string name="dlg_review_title">Rever antes de aplicar</string>
+
+    <string-array name="app_actions">
+        <item>Desativar</item>
+        <item>Ativar / Restaurar</item>
+        <item>Suspender</item>
+        <item>Retomar suspensão</item>
+        <item>Parar (force-stop)</item>
+        <item>Limpar dados</item>
+        <item>Notificações: bloquear</item>
+        <item>Notificações: permitir</item>
+        <item>2º plano: bloquear</item>
+        <item>2º plano: permitir</item>
+        <item>Abrir definições do app</item>
+        <item>Desfazer (snapshot)</item>
+    </string-array>
 </resources>

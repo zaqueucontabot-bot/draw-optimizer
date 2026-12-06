@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Draw Optimizer</string>
+    <string name="shizuku_not_paired">Shizuku not paired. Open the Shizuku app and pair via ADB / wireless, then tap "Check Shizuku".</string>
+    <string name="confirm_disable_apps">This disables system apps, including Play Store, Chrome and YouTube. Are you sure? Use "Enable apps" to revert.</string>
+
+    <string name="shizuku_ok">Shizuku: paired and authorized.</string>
+    <string name="shizuku_no_auth">Shizuku: paired, not authorized. Tap "Authorize in Shizuku".</string>
+    <string name="shizuku_authorized">Shizuku authorized.</string>
+    <string name="shizuku_denied">Shizuku permission denied. Authorize it in the Shizuku app.</string>
+    <string name="shizuku_already">Shizuku already authorized.</string>
+    <string name="authorize_first">Authorize Draw Optimizer in the Shizuku app first.</string>
+    <string name="btn_check">Check Shizuku</string>
+    <string name="btn_authorize">Authorize in Shizuku</string>
+    <string name="hint_reversible">Every module has Enable and Disable. Disable reverts what Enable did. Restarting the phone also undoes non-persistent tweaks.</string>
+    <string name="language">Language / Idioma</string>
+    <string name="lang_pt">Português</string>
+    <string name="lang_en">English</string>
+    <string name="log_title">Command log</string>
+
+    <string name="cat_optimize">Optimization</string>
+    <string name="cat_games">Games</string>
+    <string name="cat_system">System</string>
+    <string name="cat_battery">Battery</string>
+    <string name="cat_screen">Display</string>
+    <string name="cat_touch">Touch</string>
+    <string name="cat_network">Network</string>
+    <string name="desc_optimize">Brevent, Ghost, Xzen and per-chipset boost</string>
+    <string name="desc_games">Gaming mode (Free Fire, ML, PUBG…)</string>
+    <string name="desc_system">System apps, debloat and cache cleaning</string>
+    <string name="desc_battery">Adaptive battery and background apps</string>
+    <string name="desc_screen">Screen resolution and DPI</string>
+    <string name="desc_touch">Touch delay and pointer precision</string>
+    <string name="desc_network">Data, Wi-Fi and per-app network</string>
+
+    <string name="enable">Enable</string>
+    <string name="disable">Disable</string>
+    <string name="loading">Loading…</string>
+    <string name="search_hint">Search app or package…</string>
+    <string name="filter_all">All</string>
+    <string name="filter_system">System</string>
+    <string name="filter_user">User</string>
+    <string name="filter_disabled">Disabled</string>
+    <string name="filter_removed">Removed</string>
+
+    <string name="debloat_title">Debloat</string>
+    <string name="debloat_hint">Select apps to disable. Core apps are protected and cannot be touched. Review before applying — this is guidance, not a guarantee.</string>
+    <string name="debloat_review">Review before applying</string>
+    <string name="debloat_apply">Apply</string>
+    <string name="debloat_select_none">Select at least one app.</string>
+    <string name="debloat_snapshot">Previous state saved — you can undo per package.</string>
+    <string name="debloat_undo_ok">Restored.</string>
+    <string name="debloat_protected">Protected package — cannot be changed.</string>
+    <string name="risk_safe">Safe</string>
+    <string name="risk_caution">Caution</string>
+    <string name="risk_core">Core</string>
+    <string name="debloat_result">%1$d applied, %2$d failed.</string>
+    <string name="system_open_debloat">Open Debloat</string>
+    <string name="system_open_cache">Clear caches</string>
+
+    <string name="cache_title">Clear caches</string>
+    <string name="cache_before">Free space before: %1$s</string>
+    <string name="cache_after">Free space after: %1$s</string>
+    <string name="cache_freed">Freed: %1$s</string>
+    <string name="cache_trim_all">Clear caches of all apps</string>
+    <string name="cache_clear_sel">Clear cache of selected</string>
+    <string name="cache_none_sel">Select at least one app.</string>
+    <string name="cache_trim_running">Clearing caches…</string>
+
+    <string name="res_title">Resolution</string>
+    <string name="res_current">Current: %1$s · DPI %2$s</string>
+    <string name="res_restore">Restore default</string>
+    <string name="res_applied">Resolution applied.</string>
+    <string name="res_size_hint">Size (e.g. 1080x2400)</string>
+    <string name="res_density_hint">DPI (e.g. 420)</string>
+    <string name="res_custom">Apply custom</string>
+
+    <string name="touch_title">Touch</string>
+    <string name="touch_speed">Pointer speed: %1$d</string>
+    <string name="touch_longpress">Long-press delay (ms)</string>
+    <string name="touch_anim">Window animations</string>
+    <string name="touch_revert">Revert all</string>
+    <string name="touch_applied">Touch tweak applied.</string>
+    <string name="touch_anim_off">Turn animations off</string>
+    <string name="touch_anim_on">Turn animations on</string>
+
+    <string name="batt_title">Battery</string>
+    <string name="batt_adaptive">Adaptive battery</string>
+    <string name="batt_adaptive_on">Adaptive battery on.</string>
+    <string name="batt_adaptive_off">Adaptive battery off.</string>
+    <string name="batt_pkg_hint">Package (e.g. com.facebook.katana)</string>
+    <string name="batt_restrict">Restrict in background</string>
+    <string name="batt_allow">Allow in background</string>
+    <string name="batt_state">Current state: %1$s</string>
+
+    <string name="net_title">Network</string>
+    <string name="net_data">Mobile data</string>
+    <string name="net_wifi">Wi-Fi</string>
+    <string name="net_block">Block background data</string>
+    <string name="net_unblock">Unblock background data</string>
+    <string name="net_pkg_hint">Package (e.g. com.facebook.katana)</string>
+    <string name="net_state">Current state: %1$s</string>
+
+    <string name="log_empty">No commands logged yet.</string>
+    <string name="log_copy">Copy</string>
+    <string name="log_share">Share</string>
+    <string name="log_copied">Copied.</string>
+
+    <string name="verdict_applied">Applied</string>
+    <string name="verdict_not_applied">Not applied</string>
+    <string name="verdict_denied">Denied</string>
+    <string name="verdict_failed">Failed</string>
+
+    <string name="confirm">Confirm</string>
+    <string name="cancel">Cancel</string>
+    <string name="apply_btn">Apply</string>
+    <string name="restore_btn">Restore</string>
+    <string name="yes">Yes</string>
+
+    <string name="state_enabled">Enabled</string>
+    <string name="state_disabled">Disabled</string>
+    <string name="state_uninstalled">Removed</string>
+
+    <string name="dlg_confirm_title">Confirm</string>
+    <string name="dlg_review_title">Review before applying</string>
+
+    <string-array name="app_actions">
+        <item>Disable</item>
+        <item>Enable / Restore</item>
+        <item>Suspend</item>
+        <item>Unsuspend</item>
+        <item>Force stop</item>
+        <item>Clear data</item>
+        <item>Notifications: block</item>
+        <item>Notifications: allow</item>
+        <item>Background: block</item>
+        <item>Background: allow</item>
+        <item>Open app settings</item>
+        <item>Undo (snapshot)</item>
+    </string-array>
+</resources>

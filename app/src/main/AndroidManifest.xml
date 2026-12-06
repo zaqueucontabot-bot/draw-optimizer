@@ -19,6 +19,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".ModulesActivity" android:exported="false" />
+        <activity android:name=".DebloatActivity" android:exported="false" />
+        <activity android:name=".CacheActivity" android:exported="false" />
+        <activity android:name=".ResolutionActivity" android:exported="false" />
+        <activity android:name=".TouchActivity" android:exported="false" />
+        <activity android:name=".BatteryActivity" android:exported="false" />
+        <activity android:name=".NetworkActivity" android:exported="false" />
+        <activity android:name=".LogActivity" android:exported="false" />
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="com.drawoptimizer.shizuku"
