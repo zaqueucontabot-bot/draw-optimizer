@@ -1,0 +1,3 @@
+# Draw Optimizer — Xzen Performance: como usar
+# Install: sh /sdcard/Module/On.sh  (no app: botão Ativar)
+# Remove:  sh /sdcard/Module/Off.sh (no app: botão Desativar)
