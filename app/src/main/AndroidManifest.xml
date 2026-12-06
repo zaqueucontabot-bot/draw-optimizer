@@ -12,13 +12,14 @@
         android:theme="@style/Theme.DrawOptimizer"
         android:supportsRtl="true">
         <activity
-            android:name=".MainActivity"
+            android:name=".SplashActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".MainActivity" android:exported="false" />
         <activity android:name=".ModulesActivity" android:exported="false" />
         <activity android:name=".DebloatActivity" android:exported="false" />
         <activity android:name=".CacheActivity" android:exported="false" />
@@ -27,6 +28,9 @@
         <activity android:name=".BatteryActivity" android:exported="false" />
         <activity android:name=".NetworkActivity" android:exported="false" />
         <activity android:name=".LogActivity" android:exported="false" />
+        <activity android:name=".TweaksActivity" android:exported="false" />
+        <activity android:name=".PluginsActivity" android:exported="false" />
+        <activity android:name=".RootActivity" android:exported="false" />
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="com.drawoptimizer.shizuku"
