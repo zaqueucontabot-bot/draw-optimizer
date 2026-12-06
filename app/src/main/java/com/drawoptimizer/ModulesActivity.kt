@@ -1,0 +1,119 @@
+package com.drawoptimizer
+
+import android.app.AlertDialog
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+
+/**
+ * Lista de módulos de uma categoria (Otimização, Jogos ou Sistema).
+ * Cada módulo tem Ativar e Desativar; Desativar reverte o que Ativar fez.
+ * A categoria Sistema dá ainda acesso ao Debloat e à limpeza de caches.
+ */
+class ModulesActivity : AppCompatActivity() {
+
+    companion object {
+        const val EXTRA_CATEGORY = "category"
+        const val CAT_OPTIMIZE = "optimize"
+        const val CAT_GAMES = "games"
+        const val CAT_SYSTEM = "system"
+    }
+
+    private data class Module(
+        val title: String,
+        val enableFile: String,
+        val disableFile: String?,
+        val confirmBeforeEnable: Boolean,
+    )
+
+    private fun modulesFor(category: String): List<Module> = when (category) {
+        CAT_OPTIMIZE -> listOf(
+            Module("Performance Brevent", "brevent/ativar.txt", "brevent/excluir.txt", false),
+            Module("Ghost — RAM / sistema", "ghost/adicionar.txt", "ghost/remover.txt", false),
+            Module("Ghost — build.prop (exige root)", "ghost/script_ram.sh", null, false),
+            Module("Xzen Performance", "xzen/on.sh", "xzen/off.sh", false),
+            Module("Chipset Exynos", "chipset/exynos_boost.sh", "chipset/exynos_remove.sh", false),
+            Module("Chipset Kirin", "chipset/kirin_boost.sh", "chipset/kirin_remove.sh", false),
+            Module("Chipset Mediatek", "chipset/mediatek_boost.sh", "chipset/mediatek_remove.sh", false),
+            Module("Chipset Octacore", "chipset/octacore_boost.sh", "chipset/octacore_remove.sh", false),
+            Module("Chipset Snapdragon", "chipset/snapdragon_boost.sh", "chipset/snapdragon_remove.sh", false),
+            Module("Chipset Unisoc", "chipset/unisoc_boost.sh", "chipset/unisoc_remove.sh", false),
+        )
+        CAT_GAMES -> listOf(
+            Module("Gaming (Free Fire / ML / PUBG / etc.)", "gaming/gaming.sh", null, false),
+        )
+        else -> listOf(
+            Module("Apps do sistema", "apps/ativar.sh", "apps/desativar.sh", true),
+        )
+    }
+
+    private fun titleFor(category: String): Int = when (category) {
+        CAT_OPTIMIZE -> R.string.cat_optimize
+        CAT_GAMES -> R.string.cat_games
+        else -> R.string.cat_system
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_modules)
+        val category = intent.getStringExtra(EXTRA_CATEGORY) ?: CAT_OPTIMIZE
+        findViewById<TextView>(R.id.modules_title).text = getString(titleFor(category))
+
+        if (category == CAT_SYSTEM) {
+            findViewById<Button>(R.id.btn_open_debloat).apply {
+                visibility = View.VISIBLE
+                setOnClickListener { startActivity(Intent(this@ModulesActivity, DebloatActivity::class.java)) }
+            }
+            findViewById<Button>(R.id.btn_open_cache).apply {
+                visibility = View.VISIBLE
+                setOnClickListener { startActivity(Intent(this@ModulesActivity, CacheActivity::class.java)) }
+            }
+        }
+
+        val container = findViewById<LinearLayout>(R.id.module_container)
+        for (module in modulesFor(category)) {
+            val row = layoutInflater.inflate(R.layout.item_module, container, false)
+            row.findViewById<TextView>(R.id.module_title).text = module.title
+            val btnOn = row.findViewById<Button>(R.id.btn_enable)
+            val btnOff = row.findViewById<Button>(R.id.btn_disable)
+            btnOn.setOnClickListener { runModule(module, enable = true) }
+            btnOff.isEnabled = module.disableFile != null
+            btnOff.setOnClickListener { runModule(module, enable = false) }
+            container.addView(row)
+        }
+    }
+
+    private fun runModule(module: Module, enable: Boolean) {
+        if (!ShizukuShell.isPaired()) {
+            Toast.makeText(this, R.string.shizuku_not_paired, Toast.LENGTH_LONG).show()
+            return
+        }
+        if (!ShizukuShell.isAuthorized()) {
+            Toast.makeText(this, R.string.authorize_first, Toast.LENGTH_LONG).show()
+            return
+        }
+        val file = if (enable) module.enableFile else module.disableFile ?: return
+        val action = {
+            Toast.makeText(this, R.string.loading, Toast.LENGTH_SHORT).show()
+            Thread {
+                val result = ShizukuShell.runScriptAsset(this, file)
+                runOnUiThread { Toast.makeText(this, result, Toast.LENGTH_LONG).show() }
+            }.start()
+        }
+        if (enable && module.confirmBeforeEnable) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.dlg_confirm_title)
+                .setMessage(R.string.confirm_disable_apps)
+                .setPositiveButton(R.string.yes) { _, _ -> action() }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        } else {
+            action()
+        }
+    }
+}
