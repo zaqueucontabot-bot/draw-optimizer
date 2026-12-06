@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Draw Optimizer</string>
+    <string name="shizuku_not_paired">Shizuku não pareado. Abra o app Shizuku e pareie via ADB / sem fio, depois toque em "Verificar Shizuku".</string>
+    <string name="confirm_disable_apps">Isto desativa apps do sistema, incluindo Play Store, Chrome e YouTube. Tem certeza? Use "Ativar apps" para reverter.</string>
+</resources>
