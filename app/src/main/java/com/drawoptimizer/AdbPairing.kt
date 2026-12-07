@@ -9,7 +9,7 @@ import android.security.keystore.KeyProperties
 import android.util.Log
 import androidx.annotation.StringRes
 import io.github.muntashirakon.adb.AbsAdbConnectionManager
-import io.github.muntashirakon.adb.android.AdbMdns
+import io.github.muntashirakon.adb.AdbMdns
 import io.github.muntashirakon.adb.AdbPairingRequiredException
 import io.github.muntashirakon.adb.AdbStream
 import java.io.ByteArrayOutputStream
@@ -63,6 +63,7 @@ object AdbPairing {
     const val SHIZUKU_START_SCRIPT_ALT = "sh /storage/emulated/0/Android/data/moe.shizuku.privileged.api/start.sh"
 
     const val DISCOVERY_TIMEOUT_MS = 30_000L
+    const val DISCOVERY_QUICK_MS = 5_000L
     const val CONNECT_TIMEOUT_MS = 15_000L
     const val SHELL_READ_TIMEOUT_MS = 8_000L
 
@@ -140,6 +141,24 @@ object AdbPairing {
         }
     }
 
+    /**
+     * Estado da depuração sem fios (Android 11+): true ligada, false
+     * desligada, null se não dá para saber. Lê Settings.Global
+     * "adb_wifi_enabled" — leitura permitida a qualquer app.
+     */
+    fun isWirelessDebuggingEnabled(context: Context): Boolean? {
+        return try {
+            when (Settings.Global.getInt(context.contentResolver, "adb_wifi_enabled", -1)) {
+                1 -> true
+                0 -> false
+                else -> null
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Sem estado da depuração sem fios: ${e.message}")
+            null
+        }
+    }
+
     /** Abre o app Shizuku (gera o script start.sh e tem o botão Iniciar próprio). */
     fun openShizukuApp(context: Context): Boolean {
         val intent = context.packageManager
@@ -209,6 +228,37 @@ object AdbPairing {
                 R.string.pair_err_tls
             else -> R.string.pair_err_generic
         }
+    }
+
+    /**
+     * Verifica se a nossa chave ADB já está emparelhada: tenta ligar ao
+     * serviço ADB de ligação. Se ligar, o emparelhamento já existe e o
+     * pareamento com código pode ser saltado — vai direto ao arranque
+     * do servidor. Se devolver pair_err_not_paired, é preciso o código
+     * do passo 3. (O app Shizuku aparecer em "Dispositivos emparelhados"
+     * nas definições NÃO chega: isso é o emparelhamento do app Shizuku
+     * com a chave dele — o Draw Optimizer precisa da sua própria.)
+     */
+    fun checkAlreadyPaired(context: Context, log: (String) -> Unit): StepOutcome {
+        log(context.getString(R.string.pair_checking_paired))
+        val svc = discoverConnectService(context, DISCOVERY_QUICK_MS)
+        if (svc != null) {
+            log(context.getString(R.string.pair_found_connect, svc.first, svc.second))
+            val connected = connect(context, svc.first, svc.second)
+            if (connected is StepOutcome.Ok) {
+                return StepOutcome.Ok("Já pareado: ${svc.first}:${svc.second}")
+            }
+            if (connected is StepOutcome.Failed &&
+                connected.messageRes == R.string.pair_err_not_paired
+            ) {
+                return connected
+            }
+            log(context.getString(R.string.pair_trying_auto_connect))
+        }
+        val auto = connectAuto(context, CONNECT_TIMEOUT_MS)
+        if (auto is StepOutcome.Ok) return StepOutcome.Ok("Já pareado (ligação automática)")
+        return (auto as? StepOutcome.Failed)
+            ?: StepOutcome.Failed(R.string.pair_err_no_connect_service)
     }
 
     /** Liga ao adbd em host:porta. Devolve true se a ligação ficou pronta. */
@@ -327,8 +377,8 @@ object AdbPairing {
     fun startShizukuAuto(context: Context, log: (String) -> Unit): StepOutcome {
         log(context.getString(R.string.pair_searching_connect))
         var lastError: StepOutcome.Failed? = null
-        repeat(3) { attempt ->
-            val svc = discoverConnectService(context, 10_000)
+        repeat(2) { attempt ->
+            val svc = discoverConnectService(context, DISCOVERY_QUICK_MS)
             if (svc != null) {
                 log(context.getString(R.string.pair_found_connect, svc.first, svc.second))
                 val connected = connect(context, svc.first, svc.second)
@@ -342,7 +392,7 @@ object AdbPairing {
                     return connected // sem pareamento não vale tentar mais nada
                 }
             }
-            if (attempt < 2) Thread.sleep(2_000)
+            if (attempt == 0) Thread.sleep(1_000)
         }
         log(context.getString(R.string.pair_trying_auto_connect))
         val auto = connectAuto(context, CONNECT_TIMEOUT_MS)
