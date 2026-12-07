@@ -9,7 +9,7 @@ import android.security.keystore.KeyProperties
 import android.util.Log
 import androidx.annotation.StringRes
 import io.github.muntashirakon.adb.AbsAdbConnectionManager
-import io.github.muntashirakon.adb.AdbMdns
+import io.github.muntashirakon.adb.android.AdbMdns
 import io.github.muntashirakon.adb.AdbPairingRequiredException
 import io.github.muntashirakon.adb.AdbStream
 import java.io.ByteArrayOutputStream
