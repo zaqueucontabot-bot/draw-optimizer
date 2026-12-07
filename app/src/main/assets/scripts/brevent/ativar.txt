@@ -1,17 +1,3 @@
 # Draw Optimizer — Performance Brevent (ativar)
 cmd device_config put activity_manager ro.display.ninetyhz.optimizer enable
 cmd device_config put activity_manager ro.display.hz.optimizer enable
-cmd device_config put activity_manager GL_MAX_VARYING_VECTORS 31
-cmd device_config put activity_manager GL_MAX_VERTEX_ATTRIBS 32
-cmd device_config put activity_manager GL_MAX_VERTEX_OUTPUT_COMPONENTS 128
-cmd device_config put activity_manager GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS 16
-cmd device_config put activity_manager GL_MAX_VERTEX_UNIFORM_BLOCKS 14
-cmd device_config put activity_manager GL_MAX_VERTEX_UNIFORM_VECTORS 256
-cmd device_config put activity_manager GL_MAX_VERTEX_UNIFORM_COMPONENTS 1024
-cmd device_config put activity_manager GL_MAX_TEXTURE_IMAGE_UNITS 16
-cmd device_config put activity_manager CL_DEVICE_IMAGE2D_MAX_HEIGHT 16384
-cmd device_config put activity_manager CL_DEVICE_IMAGE2D_MAX_WIDTH 16384
-cmd device_config put activity_manager CL_DEVICE_IMAGE3D_MAX_DEPTH 2048
-cmd device_config put activity_manager CL_DEVICE_IMAGE3D_MAX_HEIGHT 16384
-cmd device_config put activity_manager CL_DEVICE_IMAGE3D_MAX_WIDTH 16384
-cmd device_config put activity_manager CL_DEVICE_LOCAL_MEM_SIZE 32768
