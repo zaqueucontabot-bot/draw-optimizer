@@ -14,10 +14,10 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 
 /**
- * Fundo animado do app: o vídeo da borboleta (login_video.mp4) em
- * loop por trás do conteúdo, BEM VISÍVEL, com um véu preto
- * translúcido por cima para o texto continuar legível. Os cartões
- * são pretos opacos, por isso o texto fica sempre sobre preto.
+ * Fundo animado do app: o vídeo do olho v2 (eye_bg.mp4) em
+ * loop por trás do conteúdo, com um véu preto a ~80% por cima
+ * para o texto continuar legível. Os cartões são pretos opacos,
+ * por isso o texto fica sempre sobre preto.
  *
  * Se o vídeo falhar, mostra a imagem parada com movimento lento
  * de zoom (Ken Burns). Liga-se/desliga-se na secção "Aparência"
@@ -40,9 +40,9 @@ class VideoBgView @JvmOverloads constructor(
         visibility = View.GONE
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
     }
-    /** Véu preto translúcido por cima do vídeo: texto sempre legível. */
+    /** Véu preto a ~80% por cima do vídeo: o vídeo fica subtil e o texto sempre legível. */
     private val veilView = View(context).apply {
-        setBackgroundColor(Color.parseColor("#66000000"))
+        setBackgroundColor(Color.parseColor("#CC000000"))
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
     }
 
@@ -93,7 +93,7 @@ class VideoBgView @JvmOverloads constructor(
     private fun startPlayer(surfaceTexture: SurfaceTexture?) {
         if (player != null || surfaceTexture == null) return
         try {
-            val afd = context.resources.openRawResourceFd(R.raw.login_video)
+            val afd = context.resources.openRawResourceFd(R.raw.eye_bg)
             player = MediaPlayer().apply {
                 setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
                 afd.close()

@@ -48,6 +48,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * O binder do Shizuku chega de forma assíncrona (via ShizukuProvider):
+     * sem estes listeners o estado ficava preso em "não pareado" para
+     * sempre quando a verificação corria antes do binder chegar.
+     * Os callbacks podem vir de outra thread — por isso o runOnUiThread.
+     */
+    private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
+        runOnUiThread { updateShizukuStatus() }
+    }
+    private val binderDeadListener = Shizuku.OnBinderDeadListener {
+        runOnUiThread { updateShizukuStatus() }
+    }
+
     private lateinit var statusView: TextView
     private lateinit var powerButton: Button
     private lateinit var powerStatus: TextView
@@ -187,6 +200,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         Shizuku.addRequestPermissionResultListener(shizukuListener)
+        Shizuku.addBinderReceivedListener(binderReceivedListener)
+        Shizuku.addBinderDeadListener(binderDeadListener)
         updateShizukuStatus()
         updateProfileChips()
         updatePowerUI()
@@ -206,6 +221,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         Shizuku.removeRequestPermissionResultListener(shizukuListener)
+        Shizuku.removeBinderReceivedListener(binderReceivedListener)
+        Shizuku.removeBinderDeadListener(binderDeadListener)
         super.onDestroy()
     }
 
@@ -218,6 +235,17 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.dev_android).text = info.androidVersion
         findViewById<TextView>(R.id.dev_ram).text = info.ram
         findViewById<TextView>(R.id.dev_storage).text = info.storage
+        // GPU real via OpenGL (GL_RENDERER): se a tabela não souber a
+        // GPU, lê o valor exato do aparelho e corrige o cartão.
+        if (info.gpu == "—" || info.gpu == "Adreno" || info.gpu == "Mali") {
+            DeviceInfo.probeGpuRenderer { renderer ->
+                if (renderer != null) {
+                    runOnUiThread {
+                        findViewById<TextView>(R.id.dev_gpu).text = renderer
+                    }
+                }
+            }
+        }
     }
 
     /** Limpar cache de 1 toque na home (pm trim-caches via Shizuku). */
@@ -251,39 +279,65 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun checkShizuku() {
-        val ok = ShizukuShell.isPaired()
+        val state = ShizukuShell.state(this)
         updateShizukuStatus()
-        if (!ok) showPairingHelp()
+        when (state) {
+            ShizukuShell.State.NOT_INSTALLED,
+            ShizukuShell.State.NOT_RUNNING -> showPairingHelp()
+            ShizukuShell.State.NOT_AUTHORIZED ->
+                Toast.makeText(this, R.string.authorize_first, Toast.LENGTH_LONG).show()
+            ShizukuShell.State.PAIRED ->
+                Toast.makeText(this, R.string.shizuku_ok, Toast.LENGTH_SHORT).show()
+        }
     }
 
     /** Passos claros para parear: o Shizuku tem de estar a correr primeiro. */
     private fun showPairingHelp() {
-        AlertDialog.Builder(this)
+        val builder = AlertDialog.Builder(this)
             .setTitle(R.string.shizuku_how_title)
             .setMessage(R.string.shizuku_how_msg)
             .setPositiveButton(R.string.ok_btn, null)
-            .show()
+        if (ShizukuShell.isShizukuAppInstalled(this)) {
+            builder.setNeutralButton(R.string.shizuku_open_app) { _, _ -> openShizukuApp() }
+        }
+        builder.show()
+    }
+
+    private fun openShizukuApp() {
+        val intent = packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+        if (intent != null) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
+        } else {
+            Toast.makeText(this, R.string.shizuku_not_paired, Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun requestShizuku() {
-        if (!ShizukuShell.isPaired()) {
-            showPairingHelp()
-            return
-        }
-        if (ShizukuShell.isAuthorized()) {
-            Toast.makeText(this, R.string.shizuku_already, Toast.LENGTH_SHORT).show()
-        } else {
-            Shizuku.requestPermission(shizukuPermissionCode)
+        when (ShizukuShell.state(this)) {
+            ShizukuShell.State.NOT_INSTALLED -> {
+                Toast.makeText(this, R.string.shizuku_install_msg, Toast.LENGTH_LONG).show()
+            }
+            ShizukuShell.State.NOT_RUNNING -> showPairingHelp()
+            ShizukuShell.State.PAIRED -> {
+                Toast.makeText(this, R.string.shizuku_already, Toast.LENGTH_SHORT).show()
+            }
+            ShizukuShell.State.NOT_AUTHORIZED -> {
+                Shizuku.requestPermission(shizukuPermissionCode)
+            }
         }
     }
 
+    /** 4 estados reais no ecrã: nunca inventar "pareado" sem o binder. */
     private fun updateShizukuStatus() {
-        val (text, color) = when {
-            ShizukuShell.isAuthorized() -> getString(R.string.dev_shizuku_ready) to
+        val (text, color) = when (ShizukuShell.state(this)) {
+            ShizukuShell.State.PAIRED -> getString(R.string.dev_shizuku_ready) to
                 ContextCompat.getColor(this, R.color.ok)
-            ShizukuShell.isPaired() -> getString(R.string.dev_shizuku_pending) to
+            ShizukuShell.State.NOT_AUTHORIZED -> getString(R.string.dev_shizuku_no_auth) to
                 ContextCompat.getColor(this, R.color.warn)
-            else -> getString(R.string.dev_shizuku_not_paired) to
+            ShizukuShell.State.NOT_RUNNING -> getString(R.string.dev_shizuku_not_running) to
+                ContextCompat.getColor(this, R.color.danger)
+            ShizukuShell.State.NOT_INSTALLED -> getString(R.string.dev_shizuku_not_installed) to
                 ContextCompat.getColor(this, R.color.danger)
         }
         statusView.text = text

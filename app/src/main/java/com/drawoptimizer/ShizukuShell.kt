@@ -18,6 +18,14 @@ object ShizukuShell {
         val ok: Boolean get() = exitCode == 0
     }
 
+    /** Estados reais do Shizuku, por ordem de verificação. */
+    enum class State {
+        NOT_INSTALLED,
+        NOT_RUNNING,
+        NOT_AUTHORIZED,
+        PAIRED,
+    }
+
     fun isPaired(): Boolean = try { Shizuku.pingBinder() } catch (e: Exception) { false }
 
     fun isAuthorized(): Boolean =
@@ -26,6 +34,21 @@ object ShizukuShell {
         } catch (e: Exception) {
             false
         }
+
+    /** Estado completo: app Shizuku instalado? serviço a correr? autorizado? */
+    fun state(context: Context): State {
+        if (!isShizukuAppInstalled(context)) return State.NOT_INSTALLED
+        if (!isPaired()) return State.NOT_RUNNING
+        return if (isAuthorized()) State.PAIRED else State.NOT_AUTHORIZED
+    }
+
+    fun isShizukuAppInstalled(context: Context): Boolean = try {
+        @Suppress("DEPRECATION")
+        context.packageManager.getPackageInfo("moe.shizuku.privileged.api", 0)
+        true
+    } catch (e: PackageManager.NameNotFoundException) {
+        false
+    }
 
     /** Chama Shizuku.newProcess por reflexão (tenta as assinaturas conhecidas). */
     private fun newProcess(cmd: Array<String>): Process? {

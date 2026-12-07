@@ -2,6 +2,9 @@ package com.drawoptimizer
 
 import android.app.ActivityManager
 import android.content.Context
+import android.opengl.EGL14
+import android.opengl.EGLConfig
+import android.opengl.GLES20
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
@@ -35,7 +38,7 @@ object DeviceInfo {
         val cpu = socName()
         val gpu = gpuName(cpu)
         val hz = refreshRate(context)
-        val android = "Android ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}"
+        val android = "Android ${Build.VERSION.RELEASE}"
         val (ramTotal, ramFree) = ramInfo(context)
         return Info(model, cpu, gpu, hz, android, ramTotal, ramFree, storageInfo())
     }
@@ -51,35 +54,69 @@ object DeviceInfo {
             Build.BOARD,
         ).map { it.trim() }.filter { it.isNotEmpty() }
         for (raw in candidates) {
-            val key = raw.lowercase()
-            SOC_MAP[key]?.let { return it }
-            if (key.startsWith("universal")) {
-                val num = key.removePrefix("universal")
-                if (num.all { it.isDigit() }) return "Exynos $num"
-            }
-            if (key.startsWith("kirin")) return "Kirin ${key.removePrefix("kirin")}"
-            if (key.startsWith("hi36")) {
-                when (key) {
-                    "hi3660" -> return "Kirin 960"
-                    "hi3670" -> return "Kirin 970"
-                    "hi3680" -> return "Kirin 980"
-                    "hi3690" -> return "Kirin 990"
-                }
-            }
-            if (key.startsWith("gs")) {
-                when (key) {
-                    "gs101" -> return "Google Tensor"
-                    "gs201" -> return "Google Tensor G2"
-                    "gs301" -> return "Google Tensor G3"
-                    "gs401" -> return "Google Tensor G4"
-                }
-            }
+            lookupSoc(raw)?.let { return it }
         }
-        // Desconhecido: mostra o código limpo (ex.: SM7325), nunca "qcom".
+        // Desconhecido: mostra o código limpo, sem o passar a maiúsculas.
         val fallback = candidates.firstOrNull { !it.equals("qcom", ignoreCase = true) }
             ?: candidates.firstOrNull()
             ?: return "—"
-        return fallback.uppercase().replace("_", " ")
+        return cleanCode(fallback)
+    }
+
+    /**
+     * Procura um código conhecido dentro da string: o valor pode vir
+     * embutido, ex.: /proc/cpuinfo "Qualcomm Technologies, Inc SM6115",
+     * ou ser só o nome da placa, ex.: ro.board.platform "bengal".
+     */
+    private fun lookupSoc(raw: String): String? {
+        val lower = raw.lowercase()
+        // 1) correspondência exata do valor inteiro
+        SOC_MAP[lower]?.let { return it }
+        BOARD_MAP[lower]?.let { return it }
+        // 2) códigos embutidos (sm6115, msm8953, mt6789, exynos2100...)
+        val codeRegex = Regex("(sm\\d+|msm\\d+|sdm\\d+|mt\\d+|ums\\d+|exynos\\d+|kirin\\d+)[a-z]*")
+        for (match in codeRegex.findAll(lower)) {
+            SOC_MAP[match.value]?.let { return it }
+        }
+        // 3) nome da placa embutido (bengal, taro, kalama...)
+        for ((board, name) in BOARD_MAP) {
+            if (lower.contains(board)) return name
+        }
+        // 4) prefixos de família
+        if (lower.startsWith("universal")) {
+            val num = lower.removePrefix("universal")
+            if (num.all { it.isDigit() }) return "Exynos $num"
+        }
+        if (lower.startsWith("kirin")) return "Kirin ${lower.removePrefix("kirin")}"
+        if (lower.startsWith("hi36")) {
+            when (lower) {
+                "hi3660" -> return "Kirin 960"
+                "hi3670" -> return "Kirin 970"
+                "hi3680" -> return "Kirin 980"
+                "hi3690" -> return "Kirin 990"
+            }
+        }
+        if (lower.startsWith("gs")) {
+            when (lower) {
+                "gs101" -> return "Google Tensor"
+                "gs201" -> return "Google Tensor G2"
+                "gs301" -> return "Google Tensor G3"
+                "gs401" -> return "Google Tensor G4"
+            }
+        }
+        return null
+    }
+
+    /** Código desconhecido limpo: sem underscores, sem passar tudo a maiúsculas. */
+    private fun cleanCode(raw: String): String {
+        val cleaned = raw.replace("_", " ").trim()
+        if (cleaned.isEmpty()) return "—"
+        // "bengal" -> "Bengal"; "SM6115" fica "SM6115".
+        return if (cleaned.all { it.isLowerCase() || !it.isLetter() }) {
+            cleaned.replaceFirstChar { it.titlecase() }
+        } else {
+            cleaned
+        }
     }
 
     /** GPU exata: tabela SoC -> GPU; senão o hardware limpo.
@@ -89,9 +126,86 @@ object DeviceInfo {
         for ((code, gpu) in GPU_MAP.entries.sortedByDescending { it.key.length }) {
             if (cpu.contains(code, ignoreCase = true)) return gpu
         }
+        // ro.hardware.egl diz o fabricante do GPU (ex.: "adreno").
+        val egl = systemProp("ro.hardware.egl").lowercase()
+        if (egl.contains("adreno")) return "Adreno"
+        if (egl.contains("mali")) return "Mali"
+        if (egl.contains("powervr")) return "PowerVR"
         val hw = Build.HARDWARE.trim()
-        if (hw.isNotEmpty() && !hw.equals("qcom", ignoreCase = true)) return hw
+        if (hw.isNotEmpty() && !hw.equals("qcom", ignoreCase = true)) return cleanCode(hw)
         return if (cpu.contains("snapdragon", ignoreCase = true)) "Adreno" else "—"
+    }
+
+    /**
+     * GPU real via OpenGL: cria um contexto EGL invisível (pbuffer 1x1)
+     * e lê GL_RENDERER (ex.: "Adreno (TM) 610"). Corre numa thread de
+     * fundo; o resultado fica em cache. Devolve null se falhar.
+     * Usar quando a tabela não souber a GPU (gpu == "—" ou "Adreno").
+     */
+    fun probeGpuRenderer(onResult: (String?) -> Unit) {
+        cachedGpuRenderer?.let { onResult(it); return }
+        Thread {
+            val renderer = tryProbeGlRenderer()
+            if (renderer != null) cachedGpuRenderer = renderer
+            onResult(renderer)
+        }.start()
+    }
+
+    private var cachedGpuRenderer: String? = null
+
+    private fun tryProbeGlRenderer(): String? {
+        return try {
+            val egl = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
+            if (egl == EGL14.EGL_NO_DISPLAY) return null
+            val version = IntArray(2)
+            if (!EGL14.eglInitialize(egl, version, 0, version, 1)) return null
+            val configs = arrayOfNulls<EGLConfig>(1)
+            val numConfigs = IntArray(1)
+            val attribs = intArrayOf(
+                EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
+                EGL14.EGL_SURFACE_TYPE, EGL14.EGL_PBUFFER_BIT,
+                EGL14.EGL_RED_SIZE, 8, EGL14.EGL_GREEN_SIZE, 8,
+                EGL14.EGL_BLUE_SIZE, 8, EGL14.EGL_ALPHA_SIZE, 8,
+                EGL14.EGL_NONE,
+            )
+            if (!EGL14.eglChooseConfig(egl, attribs, 0, configs, 0, 1, numConfigs, 0) ||
+                numConfigs[0] == 0
+            ) {
+                EGL14.eglTerminate(egl)
+                return null
+            }
+            val surfaceAttribs = intArrayOf(EGL14.EGL_WIDTH, 1, EGL14.EGL_HEIGHT, 1, EGL14.EGL_NONE)
+            val surface = EGL14.eglCreatePbufferSurface(egl, configs[0], surfaceAttribs, 0)
+            if (surface == EGL14.EGL_NO_SURFACE) {
+                EGL14.eglTerminate(egl)
+                return null
+            }
+            val ctxAttribs = intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE)
+            val context = EGL14.eglCreateContext(egl, configs[0], EGL14.EGL_NO_CONTEXT, ctxAttribs, 0)
+            var result: String? = null
+            if (context != EGL14.EGL_NO_CONTEXT) {
+                if (EGL14.eglMakeCurrent(egl, surface, surface, context)) {
+                    val raw = GLES20.glGetString(GLES20.GL_RENDERER)
+                    if (!raw.isNullOrBlank()) result = cleanGlRenderer(raw)
+                    EGL14.eglMakeCurrent(
+                        egl, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT,
+                    )
+                }
+                EGL14.eglDestroyContext(egl, context)
+            }
+            EGL14.eglDestroySurface(egl, surface)
+            EGL14.eglTerminate(egl)
+            result
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** "Adreno (TM) 610" -> "Adreno 610". */
+    private fun cleanGlRenderer(raw: String): String {
+        return raw.replace("(TM)", "", ignoreCase = true)
+            .replace("\\s+".toRegex(), " ")
+            .trim()
     }
 
     fun refreshRate(context: Context): String = try {
@@ -202,6 +316,8 @@ object DeviceInfo {
         "sm7125" to "Snapdragon 720G", "sm6125" to "Snapdragon 665",
         "sm6250" to "Snapdragon 460", "sm4250" to "Snapdragon 460",
         "sm4350" to "Snapdragon 480", "sm4450" to "Snapdragon 4 Gen 1",
+        "sm8635" to "Snapdragon 8s Gen 3", "sm8735" to "Snapdragon 8s Gen 4",
+        "mt6878" to "Dimensity 7300",
         "sm4635" to "Snapdragon 4 Gen 2", "msm8953" to "Snapdragon 625",
         "msm8998" to "Snapdragon 835", "msm8996" to "Snapdragon 820",
         "sdm845" to "Snapdragon 845", "sdm710" to "Snapdragon 710",
@@ -241,6 +357,24 @@ object DeviceInfo {
         "kirin9000" to "Kirin 9000", "kirin710" to "Kirin 710",
         "kirin810" to "Kirin 810", "kirin820" to "Kirin 820",
         "kirin970" to "Kirin 970", "kirin659" to "Kirin 659",
+    )
+
+    /**
+     * Nomes de placa Qualcomm (ro.board.platform / Build.BOARD).
+     * Ex.: Moto G9 Power tem board "bengal" = Snapdragon 662 (sm6115).
+     */
+    private val BOARD_MAP = mapOf(
+        "bengal" to "Snapdragon 662", "bengalp" to "Snapdragon 662",
+        "trinket" to "Snapdragon 665", "talos" to "Snapdragon 675",
+        "atoll" to "Snapdragon 720G", "lito" to "Snapdragon 765G",
+        "lagoon" to "Snapdragon 750G", "kona" to "Snapdragon 865",
+        "lahaina" to "Snapdragon 888", "taro" to "Snapdragon 8 Gen 1",
+        "kalama" to "Snapdragon 8 Gen 2", "pineapple" to "Snapdragon 8 Gen 3",
+        "sun" to "Snapdragon 8 Elite", "yupik" to "Snapdragon 778G",
+        "blair" to "Snapdragon 695", "khaje" to "Snapdragon 680",
+        "holi" to "Snapdragon 480", "crow" to "Snapdragon 7 Gen 1",
+        "parrot" to "Snapdragon 7 Gen 3", "clay" to "Snapdragon 7+ Gen 3",
+        "monaco" to "Snapdragon 8s Gen 3",
     )
 
     private val GPU_MAP = mapOf(

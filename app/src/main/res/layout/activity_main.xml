@@ -52,32 +52,28 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="16dp">
-                    <LinearLayout
+                    <!-- Nome do aparelho: linha própria, 2 linhas no máximo -->
+                    <TextView
+                        android:id="@+id/dev_model"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-                        <TextView
-                            android:id="@+id/dev_model"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:textSize="18sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/on_surface" />
-                        <TextView
-                            android:id="@+id/shizuku_status"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center_vertical"
-                            android:layout_marginStart="8dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="@string/dev_shizuku_not_paired"
-                            android:textColor="@color/danger"
-                            android:textStyle="bold" />
-                    </LinearLayout>
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:textSize="17sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/on_surface" />
+                    <!-- Estado do Shizuku: linha própria, nunca corta o nome -->
+                    <TextView
+                        android:id="@+id/shizuku_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/dev_shizuku_not_paired"
+                        android:textColor="@color/danger"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -94,6 +90,7 @@
                         android:textColor="@color/on_surface"
                         android:textSize="15sp"
                         android:textStyle="bold" />
+                    <!-- Grelha 2x2: cada valor tem meia largura, nada fica cortado -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -115,7 +112,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:ellipsize="end"
-                                android:maxLines="1"
+                                android:maxLines="2"
                                 android:textColor="@color/on_surface"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -136,11 +133,17 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:ellipsize="end"
-                                android:maxLines="1"
+                                android:maxLines="2"
                                 android:textColor="@color/on_surface"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
+                    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -157,7 +160,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:ellipsize="end"
-                                android:maxLines="1"
+                                android:maxLines="2"
                                 android:textColor="@color/on_surface"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -178,7 +181,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:ellipsize="end"
-                                android:maxLines="1"
+                                android:maxLines="2"
                                 android:textColor="@color/on_surface"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -271,60 +274,60 @@
                 android:textColor="@color/on_surface"
                 android:textSize="16sp"
                 android:textStyle="bold" />
-            <HorizontalScrollView
+            <!-- Perfis: 4 chips lado a lado com peso igual, todos cabem -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:scrollbars="none">
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                android:orientation="horizontal">
                     <Button
                         android:id="@+id/btn_profile_extreme"
                         style="@style/Widget.DrawOptimizer.Button.Chip"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
                         android:minWidth="0dp"
-                        android:paddingStart="18dp"
-                        android:paddingEnd="18dp"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
                         android:singleLine="true"
                         android:text="@string/profile_extreme" />
                     <Button
                         android:id="@+id/btn_profile_balanced"
                         style="@style/Widget.DrawOptimizer.Button.Chip"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
+                        android:layout_weight="1"
                         android:minWidth="0dp"
-                        android:paddingStart="18dp"
-                        android:paddingEnd="18dp"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
                         android:singleLine="true"
                         android:text="@string/profile_balanced" />
                     <Button
                         android:id="@+id/btn_profile_battery"
                         style="@style/Widget.DrawOptimizer.Button.Chip"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
+                        android:layout_weight="1"
                         android:minWidth="0dp"
-                        android:paddingStart="18dp"
-                        android:paddingEnd="18dp"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
                         android:singleLine="true"
                         android:text="@string/profile_battery" />
                     <Button
                         android:id="@+id/btn_profile_custom"
                         style="@style/Widget.DrawOptimizer.Button.Chip"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
+                        android:layout_weight="1"
                         android:minWidth="0dp"
-                        android:paddingStart="18dp"
-                        android:paddingEnd="18dp"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
                         android:singleLine="true"
                         android:text="@string/profile_custom" />
-                </LinearLayout>
-            </HorizontalScrollView>
+            </LinearLayout>
 
             <!-- Favoritos -->
             <LinearLayout
@@ -363,71 +366,72 @@
                 android:textColor="@color/on_surface"
                 android:textSize="16sp"
                 android:textStyle="bold" />
-            <HorizontalScrollView
+            <!-- Abas: 5 abas lado a lado com peso igual, todas cabem (ÁUDIO incluído) -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:scrollbars="none">
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                android:orientation="horizontal">
                     <Button
                         android:id="@+id/tab_games"
                         style="@style/Widget.DrawOptimizer.Button.Chip"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
                         android:minWidth="0dp"
-                        android:paddingStart="18dp"
-                        android:paddingEnd="18dp"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
                         android:singleLine="true"
                         android:text="@string/cat_games" />
                     <Button
                         android:id="@+id/tab_boost"
                         style="@style/Widget.DrawOptimizer.Button.Chip"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
+                        android:layout_weight="1"
                         android:minWidth="0dp"
-                        android:paddingStart="18dp"
-                        android:paddingEnd="18dp"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
                         android:singleLine="true"
                         android:text="@string/tab_boost" />
                     <Button
                         android:id="@+id/tab_gpu"
                         style="@style/Widget.DrawOptimizer.Button.Chip"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
+                        android:layout_weight="1"
                         android:minWidth="0dp"
-                        android:paddingStart="18dp"
-                        android:paddingEnd="18dp"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
                         android:singleLine="true"
                         android:text="@string/tab_gpu" />
                     <Button
                         android:id="@+id/tab_cpu"
                         style="@style/Widget.DrawOptimizer.Button.Chip"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
+                        android:layout_weight="1"
                         android:minWidth="0dp"
-                        android:paddingStart="18dp"
-                        android:paddingEnd="18dp"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
                         android:singleLine="true"
                         android:text="@string/tab_cpu" />
                     <Button
                         android:id="@+id/tab_audio"
                         style="@style/Widget.DrawOptimizer.Button.Chip"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
+                        android:layout_weight="1"
                         android:minWidth="0dp"
-                        android:paddingStart="18dp"
-                        android:paddingEnd="18dp"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
                         android:singleLine="true"
                         android:text="@string/tab_audio" />
-                </LinearLayout>
-            </HorizontalScrollView>
+            </LinearLayout>
 
             <!-- Mais -->
             <TextView
