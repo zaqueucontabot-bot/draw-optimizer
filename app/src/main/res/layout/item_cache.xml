@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="8dp"
-    app:cardBackgroundColor="@color/surface"
+    app:cardBackgroundColor="?attr/drawSurface"
     app:cardCornerRadius="12dp">
     <LinearLayout
         android:layout_width="match_parent"

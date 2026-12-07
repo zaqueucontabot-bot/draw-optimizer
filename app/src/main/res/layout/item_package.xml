@@ -1,45 +1,110 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Linha do debloat: ícone + nome + pacote + estado + risco +
+     explicação, engrenagem (detalhes) e botão Ativar/Desativar. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="8dp"
-    app:cardBackgroundColor="@color/surface"
-    app:cardCornerRadius="12dp">
+    app:cardBackgroundColor="?attr/drawSurface"
+    app:cardCornerRadius="14dp"
+    app:strokeColor="?attr/drawBorder"
+    app:strokeWidth="1dp">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:padding="12dp">
-        <CheckBox
-            android:id="@+id/pkg_check"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical" />
+        <ImageView
+            android:id="@+id/pkg_icon"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="center_vertical"
+            android:scaleType="centerCrop" />
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:orientation="vertical">
             <TextView
                 android:id="@+id/pkg_name"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:textColor="@color/on_surface"
-                android:textSize="14sp" />
+                android:textSize="15sp"
+                android:textStyle="bold" />
             <TextView
-                android:id="@+id/pkg_state"
-                android:layout_width="wrap_content"
+                android:id="@+id/pkg_package"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/on_surface_muted" />
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/on_surface_muted"
+                android:textSize="12sp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/pkg_state"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="·"
+                    android:textColor="@color/on_surface_muted"
+                    android:textSize="12sp" />
+                <TextView
+                    android:id="@+id/pkg_risk"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/pkg_explain"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="@color/on_surface_muted"
+                android:textSize="11sp" />
         </LinearLayout>
-        <TextView
-            android:id="@+id/pkg_risk"
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_vertical"
-            android:padding="6dp"
-            android:textColor="@android:color/black"
-            android:textStyle="bold" />
+            android:orientation="vertical">
+            <Button
+                android:id="@+id/btn_gear"
+                style="@style/Widget.DrawOptimizer.Button.Outline"
+                android:layout_width="48dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center_horizontal"
+                android:minWidth="48dp"
+                android:text="⚙"
+                android:textSize="18sp" />
+            <Button
+                android:id="@+id/btn_toggle"
+                style="@style/Widget.DrawOptimizer.Button"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginTop="6dp"
+                android:minWidth="0dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textSize="12sp" />
+        </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

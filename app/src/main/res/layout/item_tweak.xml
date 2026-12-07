@@ -4,9 +4,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="10dp"
-    app:cardBackgroundColor="@color/surface"
+    app:cardBackgroundColor="?attr/drawSurface"
     app:cardCornerRadius="16dp"
-    app:strokeColor="@color/border"
+    app:strokeColor="?attr/drawBorder"
     app:strokeWidth="1dp">
     <LinearLayout
         android:layout_width="match_parent"
