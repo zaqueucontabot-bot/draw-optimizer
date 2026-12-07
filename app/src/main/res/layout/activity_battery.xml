@@ -23,12 +23,42 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="16dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:layout_weight="1"
+                android:text="@string/batt_title"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:textColor="@color/on_surface" />
+            <Button
+                android:id="@+id/btn_info"
+                style="@style/Widget.DrawOptimizer.Button.Outline"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:minWidth="48dp"
+                android:text="⚙"
+                android:textSize="20sp" />
+        </LinearLayout>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/section_battery_short"
+                android:textColor="@color/on_surface_muted"
+                android:textSize="13sp" />
         <TextView
+            android:id="@+id/batt_details"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/batt_title"
-            android:textSize="22sp"
-            android:textStyle="bold"
+            android:layout_marginTop="10dp"
             android:textColor="@color/on_surface" />
         <TextView
             android:layout_width="wrap_content"
