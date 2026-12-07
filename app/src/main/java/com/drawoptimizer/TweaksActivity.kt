@@ -41,6 +41,9 @@ class TweaksActivity : AppCompatActivity() {
             AnimHelper.attachPress(btnOn)
             AnimHelper.attachPress(btnOff)
             AnimHelper.attachPress(btnFav)
+            val btnInfo = row.findViewById<Button>(R.id.btn_info)
+            AnimHelper.attachPress(btnInfo)
+            btnInfo.setOnClickListener { ExplainDialog.show(this, getString(tweak.titleRes), tweak.infoRes) }
             if (tweak.oneShot) {
                 btnOn.text = getString(R.string.run_now)
                 btnOff.visibility = View.GONE

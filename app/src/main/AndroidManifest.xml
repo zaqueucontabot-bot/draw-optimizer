@@ -34,6 +34,7 @@
         <activity android:name=".PerfActivity" android:exported="false" />
         <activity android:name=".DeviceDetailsActivity" android:exported="false" />
         <activity android:name=".AccountActivity" android:exported="false" />
+        <activity android:name=".PairingActivity" android:exported="false" />
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"

@@ -34,6 +34,17 @@ class MainActivity : AppCompatActivity() {
 
     private val shizukuPermissionCode = 1001
 
+    /**
+     * O pedido de autorização só chega ao app Shizuku se for enviado
+     * COM o binder vivo: sem isto o Draw Optimizer nunca aparecia na
+     * lista de apps autorizadas. Quando o binder chega e falta
+     * autorizar, o pedido é enviado sozinho (1x por binder); se o
+     * utilizador tocou em Autorizar antes do binder chegar, o pedido
+     * fica pendente e dispara quando ele chegar.
+     */
+    private var authRequestedThisBinder = false
+    private var pendingAuthRequest = false
+
     private val shizukuListener = object : Shizuku.OnRequestPermissionResultListener {
         override fun onRequestPermissionResult(requestCode: Int, grantResult: Int) {
             if (requestCode == shizukuPermissionCode) {
@@ -55,10 +66,17 @@ class MainActivity : AppCompatActivity() {
      * Os callbacks podem vir de outra thread — por isso o runOnUiThread.
      */
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
-        runOnUiThread { updateShizukuStatus() }
+        runOnUiThread {
+            authRequestedThisBinder = false
+            updateShizukuStatus()
+            maybeAutoRequestAuth()
+        }
     }
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
-        runOnUiThread { updateShizukuStatus() }
+        runOnUiThread {
+            authRequestedThisBinder = false
+            updateShizukuStatus()
+        }
     }
 
     private lateinit var statusView: TextView
@@ -87,6 +105,10 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btn_check_shizuku).setOnClickListener { checkShizuku() }
         findViewById<Button>(R.id.btn_request_shizuku).setOnClickListener { requestShizuku() }
+        findViewById<Button>(R.id.btn_pair_self).setOnClickListener {
+            AnimHelper.go(this, Intent(this, PairingActivity::class.java))
+        }
+        findViewById<Button>(R.id.btn_profile_info).setOnClickListener { showProfileInfo() }
         findViewById<Button>(R.id.btn_log).setOnClickListener {
             AnimHelper.go(this, Intent(this, LogActivity::class.java))
         }
@@ -318,14 +340,68 @@ class MainActivity : AppCompatActivity() {
             ShizukuShell.State.NOT_INSTALLED -> {
                 Toast.makeText(this, R.string.shizuku_install_msg, Toast.LENGTH_LONG).show()
             }
-            ShizukuShell.State.NOT_RUNNING -> showPairingHelp()
+            ShizukuShell.State.NOT_RUNNING -> {
+                // Binder ainda não chegou: não falha em silêncio — o pedido
+                // fica pendente e dispara sozinho quando o servidor ligar.
+                pendingAuthRequest = true
+                Toast.makeText(this, R.string.shizuku_auth_pending, Toast.LENGTH_LONG).show()
+                showPairingHelp()
+            }
             ShizukuShell.State.PAIRED -> {
                 Toast.makeText(this, R.string.shizuku_already, Toast.LENGTH_SHORT).show()
             }
             ShizukuShell.State.NOT_AUTHORIZED -> {
-                Shizuku.requestPermission(shizukuPermissionCode)
+                requestAuth()
             }
         }
+    }
+
+    /** Envia o pedido de autorização ao Shizuku (é isto que põe o app na lista dele). */
+    private fun requestAuth() {
+        if (!ShizukuShell.isPaired()) {
+            pendingAuthRequest = true
+            Toast.makeText(this, R.string.shizuku_auth_pending, Toast.LENGTH_LONG).show()
+            return
+        }
+        try {
+            Shizuku.requestPermission(shizukuPermissionCode)
+            Toast.makeText(this, R.string.shizuku_auth_sent, Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            pendingAuthRequest = true
+            Toast.makeText(this, R.string.shizuku_auth_pending, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** Quando o binder chega e falta autorizar, envia o pedido sozinho. */
+    private fun maybeAutoRequestAuth() {
+        if (authRequestedThisBinder) return
+        if (ShizukuShell.state(this) != ShizukuShell.State.NOT_AUTHORIZED) return
+        authRequestedThisBinder = true
+        val wasPending = pendingAuthRequest
+        pendingAuthRequest = false
+        if (wasPending) {
+            Toast.makeText(this, R.string.shizuku_auth_sent, Toast.LENGTH_LONG).show()
+        }
+        try {
+            Shizuku.requestPermission(shizukuPermissionCode)
+        } catch (e: Exception) {
+            pendingAuthRequest = true
+        }
+    }
+
+    /** Explicação dos 4 perfis (engrenagem ao lado do título). */
+    private fun showProfileInfo() {
+        val text = listOf(
+            getString(R.string.profile_extreme) to getString(R.string.profile_extreme_desc),
+            getString(R.string.profile_balanced) to getString(R.string.profile_balanced_desc),
+            getString(R.string.profile_battery) to getString(R.string.profile_battery_desc),
+            getString(R.string.profile_custom) to getString(R.string.profile_custom_desc),
+        ).joinToString("\n\n") { (name, desc) -> "$name — $desc" }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.profile_title)
+            .setMessage(text)
+            .setPositiveButton(R.string.ok_btn, null)
+            .show()
     }
 
     /** 4 estados reais no ecrã: nunca inventar "pareado" sem o binder. */

@@ -26,7 +26,7 @@ import java.net.URL
  *
  * Google: Credential Manager (GetGoogleIdOption). Precisa do
  * Client ID Web OAuth 2.0 do Google Cloud para o pacote
- * com.drawoptimizer (com o SHA-1 do APK) — ver GOOGLE_SERVER_CLIENT_ID.
+ * com.drawoptimizer (com o SHA-1 do APK) — ver GOOGLE_WEB_CLIENT_ID.
  * Sem ele, o botão mostra o que falta configurar.
  *
  * Apple: não há SDK nativo no Android — abre o fluxo web da Apple
@@ -36,7 +36,7 @@ import java.net.URL
 class AccountActivity : AppCompatActivity() {
 
     companion object {
-        private const val GOOGLE_SERVER_CLIENT_ID = "YOUR_GOOGLE_WEB_CLIENT_ID"
+        private const val GOOGLE_WEB_CLIENT_ID = "YOUR_GOOGLE_WEB_CLIENT_ID"
         private const val PREFS = "draw_optimizer_prefs"
         private const val KEY_NAME = "account_name"
         private const val KEY_EMAIL = "account_email"
@@ -70,15 +70,15 @@ class AccountActivity : AppCompatActivity() {
     }
 
     private fun signInGoogle() {
-        if (GOOGLE_SERVER_CLIENT_ID == "YOUR_GOOGLE_WEB_CLIENT_ID" ||
-            GOOGLE_SERVER_CLIENT_ID.isBlank()
+        if (GOOGLE_WEB_CLIENT_ID == "YOUR_GOOGLE_WEB_CLIENT_ID" ||
+            GOOGLE_WEB_CLIENT_ID.isBlank()
         ) {
             Toast.makeText(this, R.string.account_google_not_configured, Toast.LENGTH_LONG).show()
             return
         }
         val googleIdOption = GetGoogleIdOption.Builder()
             .setFilterByAuthorizedAccounts(false)
-            .setServerClientId(GOOGLE_SERVER_CLIENT_ID)
+            .setServerClientId(GOOGLE_WEB_CLIENT_ID)
             .setAutoSelectEnabled(false)
             .build()
         val request = GetCredentialRequest.Builder()
