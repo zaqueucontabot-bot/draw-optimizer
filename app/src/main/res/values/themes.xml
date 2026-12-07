@@ -1,54 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.DrawOptimizer" parent="Theme.MaterialComponents.Light.NoActionBar">
+    <!-- Atributos de tema: o tema black e o Liquid Glass só mudam estes valores. -->
+    <attr name="drawBg" format="color" />
+    <attr name="drawSurface" format="color" />
+    <attr name="drawSurface2" format="color" />
+    <attr name="drawBorder" format="color" />
+    <attr name="drawCardStyle" format="reference" />
+
+    <style name="Theme.DrawOptimizer" parent="Theme.MaterialComponents.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryDark">@color/primary_dark</item>
         <item name="colorAccent">@color/accent</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:textColor">@color/on_surface</item>
         <item name="android:textColorSecondary">@color/on_surface_muted</item>
+        <item name="drawBg">@color/bg</item>
+        <item name="drawSurface">@color/surface</item>
+        <item name="drawSurface2">@color/surface2</item>
+        <item name="drawBorder">@color/border</item>
+        <item name="drawCardStyle">@style/Widget.DrawOptimizer.Card</item>
+    </style>
+
+    <!-- Liquid Glass (estilo principal): cartões translúcidos com blur
+         sobre o preto puro, contorno claro e cantos suaves. -->
+    <style name="Theme.DrawOptimizer.Glass" parent="Theme.DrawOptimizer">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="drawBg">@android:color/transparent</item>
+        <item name="drawSurface">@color/glass_surface</item>
+        <item name="drawSurface2">@color/glass_surface2</item>
+        <item name="drawBorder">@color/glass_border</item>
+        <item name="drawCardStyle">@style/Widget.DrawOptimizer.Card.Glass</item>
     </style>
 
     <style name="Widget.DrawOptimizer.Card" parent="Widget.MaterialComponents.CardView">
-        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="cardBackgroundColor">?attr/drawSurface</item>
         <item name="cardCornerRadius">16dp</item>
         <item name="cardElevation">2dp</item>
-        <item name="strokeColor">@color/border</item>
+        <item name="strokeColor">?attr/drawBorder</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <style name="Widget.DrawOptimizer.Card.Glass" parent="Widget.MaterialComponents.CardView">
+        <item name="cardBackgroundColor">?attr/drawSurface</item>
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">?attr/drawBorder</item>
         <item name="strokeWidth">1dp</item>
     </style>
 
     <style name="Widget.DrawOptimizer.Button" parent="Widget.MaterialComponents.Button">
         <item name="backgroundTint">@color/primary</item>
-        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textColor">@android:color/black</item>
         <item name="cornerRadius">12dp</item>
     </style>
 
     <style name="Widget.DrawOptimizer.Button.Accent" parent="Widget.DrawOptimizer.Button">
         <item name="backgroundTint">@color/accent</item>
-        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textColor">@android:color/black</item>
     </style>
 
     <style name="Widget.DrawOptimizer.Button.Outline" parent="Widget.MaterialComponents.Button.OutlinedButton">
         <item name="strokeColor">@color/primary</item>
-        <item name="android:textColor">@color/primary</item>
+        <item name="android:textColor">@color/on_surface</item>
         <item name="cornerRadius">12dp</item>
     </style>
 
+    <!-- Chips: uma só linha, texto encolhe até 10sp em vez de partir.
+         Fundo preto puro com contorno branco subtil. -->
     <style name="Widget.DrawOptimizer.Button.Chip" parent="Widget.MaterialComponents.Button">
         <item name="backgroundTint">@color/chip_bg</item>
-        <item name="android:textColor">@color/primary</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="strokeColor">@color/chip_stroke</item>
+        <item name="strokeWidth">1dp</item>
         <item name="cornerRadius">20dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">10sp</item>
+        <item name="android:autoSizeMaxTextSize">13sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
     </style>
 
     <style name="Widget.DrawOptimizer.Button.ChipActive" parent="Widget.DrawOptimizer.Button">
         <item name="backgroundTint">@color/chip_bg_active</item>
-        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textColor">@android:color/black</item>
         <item name="cornerRadius">20dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">10sp</item>
+        <item name="android:autoSizeMaxTextSize">13sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
     </style>
 
     <style name="Widget.DrawOptimizer.PowerButton" parent="Widget.MaterialComponents.Button">
         <item name="backgroundTint">@color/accent</item>
-        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textColor">@android:color/black</item>
         <item name="cornerRadius">40dp</item>
     </style>
 
@@ -58,7 +103,7 @@
     </style>
 
     <style name="Text.DrawOptimizer.Section" parent="TextAppearance.MaterialComponents.Subtitle1">
-        <item name="android:textColor">@color/primary</item>
+        <item name="android:textColor">@color/on_surface</item>
         <item name="android:textStyle">bold</item>
     </style>
 

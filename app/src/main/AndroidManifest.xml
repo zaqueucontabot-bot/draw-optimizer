@@ -31,9 +31,12 @@
         <activity android:name=".TweaksActivity" android:exported="false" />
         <activity android:name=".PluginsActivity" android:exported="false" />
         <activity android:name=".RootActivity" android:exported="false" />
+        <activity android:name=".PerfActivity" android:exported="false" />
+        <activity android:name=".DeviceDetailsActivity" android:exported="false" />
+        <activity android:name=".AccountActivity" android:exported="false" />
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
-            android:authorities="com.drawoptimizer.shizuku"
+            android:authorities="${applicationId}.shizuku"
             android:exported="true"
             android:enabled="true"
             android:multiprocess="false"
