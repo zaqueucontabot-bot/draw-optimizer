@@ -44,6 +44,7 @@ class DebloatActivity : AppCompatActivity() {
 
     // 0 todos, 1 safe, 2 médio, 3 risky, 4 desativadas, 5 desinstaladas
     private var chipFilter = 0
+    private var shizukuOk = false // acoes (desativar/ativar/desinstalar) exigem Shizuku
     private val chipButtons = mutableListOf<Button>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -130,10 +131,14 @@ class DebloatActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.pkg_count).text = getString(R.string.loading)
         Thread {
             dynamicProtected = DebloatData.protectedDynamic(this)
-            allPackages = PackageStore.listAll(this)
+            allPackages = PackageStore.listAll(this) // PackageManager: funciona sem Shizuku
+            shizukuOk = ShizukuShell.isPaired() && ShizukuShell.isAuthorized()
             runOnUiThread {
                 updateStats()
                 applyFilter()
+                if (!shizukuOk) {
+                    Toast.makeText(this, R.string.debloat_no_shizuku, Toast.LENGTH_LONG).show()
+                }
             }
         }.start()
     }
@@ -148,8 +153,11 @@ class DebloatActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.stat_core).text = core.toString()
         findViewById<TextView>(R.id.pkg_count).text =
             getString(R.string.debloat_count, allPackages.size, disabled)
-        findViewById<Button>(R.id.btn_disable_all_safe).text =
-            "${getString(R.string.debloat_safe_all)} ($safe)"
+        findViewById<Button>(R.id.btn_disable_all_safe).apply {
+            text = "${getString(R.string.debloat_safe_all)} ($safe)"
+            isEnabled = shizukuOk
+            alpha = if (shizukuOk) 1f else 0.4f
+        }
     }
 
     private fun visiblePackages(): List<PackageStore.AppPackage> {
@@ -173,6 +181,10 @@ class DebloatActivity : AppCompatActivity() {
 
     /** Desativar todas as apps Safe que ainda estão ativas, com revisão. */
     private fun disableAllSafe() {
+        if (!shizukuOk) {
+            Toast.makeText(this, R.string.debloat_no_shizuku, Toast.LENGTH_LONG).show()
+            return
+        }
         val targets = allPackages.filter {
             DebloatData.riskOf(it.pkg, dynamicProtected) == DebloatData.Risk.SAFE &&
                 it.state == PackageStore.State.ENABLED
@@ -196,7 +208,7 @@ class DebloatActivity : AppCompatActivity() {
                 SnapshotStore.save(this, pkg.pkg, pkg.state)
                 ShizukuShell.run("pm disable-user --user 0 ${pkg.pkg}")
             }
-            val disabledNow = PackageStore.disabledSet()
+            val disabledNow = PackageStore.disabledSet(this)
             val applied = targets.count { disabledNow.contains(it.pkg) }
             val msg = getString(R.string.debloat_result, applied, targets.size - applied)
             runOnUiThread {
@@ -227,6 +239,10 @@ class DebloatActivity : AppCompatActivity() {
 
     /** Ativar/Desativar 1 por 1, com aviso conforme o risco. */
     private fun togglePackage(pkg: PackageStore.AppPackage) {
+        if (!shizukuOk) {
+            Toast.makeText(this, R.string.debloat_no_shizuku, Toast.LENGTH_LONG).show()
+            return
+        }
         if (DebloatData.isHardBlocked(pkg.pkg, dynamicProtected)) {
             Toast.makeText(this, R.string.debloat_protected, Toast.LENGTH_LONG).show()
             return
@@ -268,23 +284,27 @@ class DebloatActivity : AppCompatActivity() {
     private fun disablePackage(pkg: PackageStore.AppPackage) {
         SnapshotStore.save(this, pkg.pkg, pkg.state)
         execAndReload(pkg, "pm disable-user --user 0 ${pkg.pkg}") {
-            PackageStore.stateOf(pkg.pkg) == PackageStore.State.DISABLED
+            PackageStore.stateOf(this, pkg.pkg) == PackageStore.State.DISABLED
         }
     }
 
     private fun enablePackage(pkg: PackageStore.AppPackage) {
         execAndReload(pkg, "pm enable ${pkg.pkg}") {
-            PackageStore.stateOf(pkg.pkg) == PackageStore.State.ENABLED
+            PackageStore.stateOf(this, pkg.pkg) == PackageStore.State.ENABLED
         }
     }
 
     private fun reinstallPackage(pkg: PackageStore.AppPackage) {
         execAndReload(pkg, "cmd package install-existing --user 0 ${pkg.pkg}") {
-            PackageStore.stateOf(pkg.pkg) != PackageStore.State.UNINSTALLED
+            PackageStore.stateOf(this, pkg.pkg) != PackageStore.State.UNINSTALLED
         }
     }
 
     private fun uninstallPackage(pkg: PackageStore.AppPackage) {
+        if (!shizukuOk) {
+            Toast.makeText(this, R.string.debloat_no_shizuku, Toast.LENGTH_LONG).show()
+            return
+        }
         if (DebloatData.isHardBlocked(pkg.pkg, dynamicProtected)) {
             Toast.makeText(this, R.string.debloat_protected, Toast.LENGTH_LONG).show()
             return
@@ -295,7 +315,7 @@ class DebloatActivity : AppCompatActivity() {
             .setPositiveButton(R.string.yes) { _, _ ->
                 SnapshotStore.save(this, pkg.pkg, pkg.state)
                 execAndReload(pkg, "pm uninstall --user 0 ${pkg.pkg}") {
-                    PackageStore.stateOf(pkg.pkg) == PackageStore.State.UNINSTALLED
+                    PackageStore.stateOf(this, pkg.pkg) == PackageStore.State.UNINSTALLED
                 }
             }
             .setNegativeButton(R.string.cancel, null)
@@ -322,6 +342,18 @@ class DebloatActivity : AppCompatActivity() {
                 loadPackages()
             }
         }.start()
+    }
+
+    /** Engrenagem ⚙: explica o que desativar esta app faz, com acesso às ações. */
+    private fun showExplain(pkg: PackageStore.AppPackage) {
+        val body = getString(DebloatData.riskExplainRes(pkg.pkg, dynamicProtected)) +
+            "\n\n" + getString(R.string.explain_debloat)
+        AlertDialog.Builder(this)
+            .setTitle("${pkg.label}\n${pkg.pkg}")
+            .setMessage(body)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNeutralButton(R.string.explain_more_actions) { _, _ -> showActions(pkg) }
+            .show()
     }
 
     /** Engrenagem: detalhes, permissões e mais ações por app. */
@@ -355,7 +387,7 @@ class DebloatActivity : AppCompatActivity() {
                     .setMessage("pm clear ${pkg.pkg}")
                     .setPositiveButton(R.string.yes) { _, _ ->
                         execAndReload(pkg, "pm clear ${pkg.pkg}") {
-                            PackageStore.stateOf(pkg.pkg) != PackageStore.State.UNKNOWN
+                            PackageStore.stateOf(this, pkg.pkg) != PackageStore.State.UNKNOWN
                         }
                     }
                     .setNegativeButton(R.string.cancel, null)
@@ -395,7 +427,7 @@ class DebloatActivity : AppCompatActivity() {
         }
         if (action == 0) SnapshotStore.save(this, pkg.pkg, pkg.state)
         execAndReload(pkg, cmd) {
-            PackageStore.stateOf(pkg.pkg) != PackageStore.State.UNKNOWN
+            PackageStore.stateOf(this, pkg.pkg) != PackageStore.State.UNKNOWN
         }
     }
 
@@ -447,10 +479,14 @@ class DebloatActivity : AppCompatActivity() {
                 PackageStore.State.UNINSTALLED -> getString(R.string.debloat_reinstall)
                 PackageStore.State.UNKNOWN -> getString(R.string.enable)
             }
+            // O toggle mostra o ESTADO REAL da app (vem de applicationInfo.enabled):
+            // "Desativar" = app ativada, "Ativar" = app desativada. Sem Shizuku o
+            // botão continua visível com o estado certo; o Shizuku só é exigido
+            // ao tocar (togglePackage avisa), por isso nunca fica tudo cinzento.
             h.toggle.isEnabled = !hardBlocked
             h.toggle.alpha = if (hardBlocked) 0.4f else 1f
             h.toggle.setOnClickListener { togglePackage(pkg) }
-            h.gear.setOnClickListener { showActions(pkg) }
+            h.gear.setOnClickListener { showExplain(pkg) }
             loadIcon(h, pkg)
         }
 

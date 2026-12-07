@@ -33,21 +33,21 @@ class ModulesActivity : AppCompatActivity() {
 
         private fun modulesForStatic(category: String): List<Module> = when (category) {
             CAT_OPTIMIZE -> listOf(
-                Module("Performance Brevent", "brevent/ativar.txt", "brevent/excluir.txt", false),
-                Module("Ghost — RAM / sistema", "ghost/adicionar.txt", "ghost/remover.txt", false),
-                Module("Xzen Performance", "xzen/on.sh", "xzen/off.sh", false),
-                Module("Chipset Exynos", "chipset/exynos_boost.sh", "chipset/exynos_remove.sh", false),
-                Module("Chipset Kirin", "chipset/kirin_boost.sh", "chipset/kirin_remove.sh", false),
-                Module("Chipset Mediatek", "chipset/mediatek_boost.sh", "chipset/mediatek_remove.sh", false),
-                Module("Chipset Octacore", "chipset/octacore_boost.sh", "chipset/octacore_remove.sh", false),
-                Module("Chipset Snapdragon", "chipset/snapdragon_boost.sh", "chipset/snapdragon_remove.sh", false),
-                Module("Chipset Unisoc", "chipset/unisoc_boost.sh", "chipset/unisoc_remove.sh", false),
+                Module("Performance Brevent", "brevent/ativar.txt", "brevent/excluir.txt", false, R.string.explain_module_brevent, R.string.module_brevent_short),
+                Module("Ghost — RAM / sistema", "ghost/adicionar.txt", "ghost/remover.txt", false, R.string.explain_module_ghost, R.string.module_ghost_short),
+                Module("Xzen Performance", "xzen/on.sh", "xzen/off.sh", false, R.string.explain_module_xzen, R.string.module_xzen_short),
+                Module("Chipset Exynos", "chipset/exynos_boost.sh", "chipset/exynos_remove.sh", false, R.string.explain_module_exynos, R.string.module_exynos_short),
+                Module("Chipset Kirin", "chipset/kirin_boost.sh", "chipset/kirin_remove.sh", false, R.string.explain_module_kirin, R.string.module_kirin_short),
+                Module("Chipset Mediatek", "chipset/mediatek_boost.sh", "chipset/mediatek_remove.sh", false, R.string.explain_module_mediatek, R.string.module_mediatek_short),
+                Module("Chipset Octacore", "chipset/octacore_boost.sh", "chipset/octacore_remove.sh", false, R.string.explain_module_octacore, R.string.module_octacore_short),
+                Module("Chipset Snapdragon", "chipset/snapdragon_boost.sh", "chipset/snapdragon_remove.sh", false, R.string.explain_module_snapdragon, R.string.module_snapdragon_short),
+                Module("Chipset Unisoc", "chipset/unisoc_boost.sh", "chipset/unisoc_remove.sh", false, R.string.explain_module_unisoc, R.string.module_unisoc_short),
             )
             CAT_GAMES -> listOf(
-                Module("Gaming (Free Fire / ML / PUBG / etc.)", "gaming/gaming.sh", null, false),
+                Module("Gaming (Free Fire / ML / PUBG / etc.)", "gaming/gaming.sh", null, false, R.string.explain_module_gaming, R.string.module_gaming_short),
             )
             else -> listOf(
-                Module("Apps do sistema", "apps/ativar.sh", "apps/desativar.sh", true),
+                Module("Apps do sistema", "apps/ativar.sh", "apps/desativar.sh", true, R.string.explain_module_apps_system, R.string.module_apps_system_short),
             )
         }
     }
@@ -57,6 +57,8 @@ class ModulesActivity : AppCompatActivity() {
         val enableFile: String,
         val disableFile: String?,
         val confirmBeforeEnable: Boolean,
+        val infoRes: Int,
+        val shortRes: Int,
     ) {
         val id: String get() = enableFile
     }
@@ -98,12 +100,16 @@ class ModulesActivity : AppCompatActivity() {
         for (module in modulesFor(category)) {
             val row = layoutInflater.inflate(R.layout.item_module, container, false)
             row.findViewById<TextView>(R.id.module_title).text = module.title
+            row.findViewById<TextView>(R.id.module_desc).text = getString(module.shortRes)
             val btnOn = row.findViewById<Button>(R.id.btn_enable)
             val btnOff = row.findViewById<Button>(R.id.btn_disable)
             val btnFav = row.findViewById<Button>(R.id.btn_fav)
             AnimHelper.attachPress(btnOn)
             AnimHelper.attachPress(btnOff)
             AnimHelper.attachPress(btnFav)
+            val btnInfo = row.findViewById<Button>(R.id.btn_info)
+            AnimHelper.attachPress(btnInfo)
+            btnInfo.setOnClickListener { ExplainDialog.show(this, module.title, module.infoRes) }
             btnOn.setOnClickListener { runModule(module, enable = true) }
             btnOff.isEnabled = module.disableFile != null
             btnOff.setOnClickListener { runModule(module, enable = false) }

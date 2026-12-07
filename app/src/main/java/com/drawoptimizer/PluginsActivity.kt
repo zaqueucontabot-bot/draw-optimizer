@@ -2,6 +2,7 @@ package com.drawoptimizer
 
 import android.os.Bundle
 import android.view.View
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -36,6 +37,9 @@ class PluginsActivity : AppCompatActivity() {
             val toggle = row.findViewById<ToggleButton>(R.id.plugin_toggle)
             toggle.isChecked = isEnabled(plugin.id)
             AnimHelper.attachPress(toggle)
+            val btnInfo = row.findViewById<Button>(R.id.btn_info)
+            AnimHelper.attachPress(btnInfo)
+            btnInfo.setOnClickListener { ExplainDialog.show(this, getString(plugin.nameRes), plugin.infoRes) }
             toggle.setOnCheckedChangeListener { _, checked ->
                 AnimHelper.pop(toggle)
                 applyPlugin(plugin, checked)

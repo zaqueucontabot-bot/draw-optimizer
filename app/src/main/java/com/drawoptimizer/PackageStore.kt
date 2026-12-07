@@ -6,8 +6,12 @@ import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 
 /**
- * Leitura de pacotes instalados via `pm` (Shizuku) + PackageManager —
- * o estado é sempre lido de volta do Android, nunca inventado:
+ * Leitura de pacotes instalados via PackageManager — funciona SEM
+ * Shizuku nem root, por isso a lista do debloat nunca fica vazia
+ * num aparelho normal. O Shizuku só é usado para refinar estados
+ * (desativado / desinstalado para o utilizador 0) e para as AÇÕES
+ * (desativar, ativar, desinstalar), que continuam a exigi-lo.
+ * O estado é sempre lido de volta do Android, nunca inventado:
  * ENABLED / DISABLED / UNINSTALLED / UNKNOWN (quando não dá para ler).
  */
 object PackageStore {
@@ -34,88 +38,97 @@ object PackageStore {
         return list
     }
 
+    private fun isSystemApp(app: ApplicationInfo): Boolean =
+        (app.flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0
+
+    @Suppress("DEPRECATION")
+    private fun installedApps(pm: PackageManager, flags: Int): List<ApplicationInfo> = try {
+        pm.getInstalledApplications(flags)
+    } catch (e: Exception) {
+        emptyList()
+    }
+
+    private fun labelOf(pm: PackageManager, app: ApplicationInfo): String = try {
+        pm.getApplicationLabel(app).toString()
+    } catch (e: Exception) {
+        app.packageName
+    }
+
     /**
-     * TODOS os pacotes (`pm list packages -u` inclui desinstalados
-     * para o utilizador 0): nome, estado real, sistema ou não.
-     * Nenhuma app do sistema fica de fora.
+     * TODAS as apps instaladas, com PackageManager: inclui apps
+     * desinstaladas para o utilizador 0 (GET_UNINSTALLED_PACKAGES)
+     * e nenhuma app do sistema fica de fora. Sem Shizuku, o estado
+     * vem de ApplicationInfo.enabled; com Shizuku, é refinado com
+     * `pm list packages -d` / `-u`, que é a fonte mais exata.
      */
     fun listAll(context: Context): List<AppPackage> {
-        val all = ShizukuShell.run("pm list packages -u -U").let {
-            if (!it.ok) return emptyList()
-            parseList(it.output)
-        }
-        if (all.isEmpty()) return emptyList()
-        val installed = ShizukuShell.run("pm list packages -U").let {
-            if (it.ok) parseList(it.output).map { p -> p.pkg }.toSet() else emptySet()
-        }
-        val disabled = disabledSet()
-        val systemSet = ShizukuShell.run("pm list packages -s").let {
-            if (it.ok) parseList(it.output).map { p -> p.pkg }.toSet() else emptySet()
-        }
         val pm = context.packageManager
-        val infoMap = try {
-            @Suppress("DEPRECATION")
-            pm.getInstalledPackages(0).associateBy { it.packageName }
-        } catch (e: Exception) {
-            emptyMap()
-        }
-        return all.map { p ->
-            val info = infoMap[p.pkg]
-            val appInfo = info?.applicationInfo
-            val isSystem = p.pkg in systemSet ||
-                (appInfo?.let { (it.flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0 } == true)
-            val label = try {
-                appInfo?.let { pm.getApplicationLabel(it).toString() }
-            } catch (e: Exception) {
-                null
-            } ?: p.pkg
+        val allApps = installedApps(pm, PackageManager.GET_UNINSTALLED_PACKAGES)
+        if (allApps.isEmpty()) return emptyList()
+        val installedPkgs = installedApps(pm, 0).map { it.packageName }.toSet()
+        val disabled = if (ShizukuShell.isPaired()) disabledSet() else emptySet()
+        val uninstalled = if (ShizukuShell.isPaired()) uninstalledSet() else emptySet()
+        return allApps.map { app ->
             val state = when {
-                p.pkg !in installed -> State.UNINSTALLED
-                p.pkg in disabled -> State.DISABLED
-                appInfo?.enabled == false -> State.DISABLED
+                app.packageName in uninstalled || app.packageName !in installedPkgs -> State.UNINSTALLED
+                app.packageName in disabled || !app.enabled -> State.DISABLED
                 else -> State.ENABLED
             }
-            AppPackage(p.pkg, p.uid, isSystem, state, label)
+            AppPackage(app.packageName, app.uid, isSystemApp(app), state, labelOf(pm, app))
         }.sortedWith(compareBy({ !it.isSystem }, { it.label.lowercase() }))
     }
 
-    /** Todos os pacotes do sistema (`pm list packages -s`). */
-    fun listSystem(): List<AppPackage> {
-        val r = ShizukuShell.run("pm list packages -s -U")
-        if (!r.ok) return emptyList()
-        val disabled = disabledSet()
-        val uninstalled = uninstalledSet()
-        return parseList(r.output).map {
-            it.copy(
-                isSystem = true,
-                state = when {
-                    uninstalled.contains(it.pkg) -> State.UNINSTALLED
-                    disabled.contains(it.pkg) -> State.DISABLED
+    /** Apps do sistema instaladas (PackageManager; sem Shizuku). */
+    fun listSystem(context: Context): List<AppPackage> {
+        val pm = context.packageManager
+        val disabled = if (ShizukuShell.isPaired()) disabledSet() else emptySet()
+        val uninstalled = if (ShizukuShell.isPaired()) uninstalledSet() else emptySet()
+        return installedApps(pm, PackageManager.GET_UNINSTALLED_PACKAGES)
+            .filter { isSystemApp(it) }
+            .map {
+                val state = when {
+                    it.packageName in uninstalled -> State.UNINSTALLED
+                    it.packageName in disabled || !it.enabled -> State.DISABLED
                     else -> State.ENABLED
-                },
-            )
-        }.sortedBy { it.pkg }
+                }
+                AppPackage(it.packageName, it.uid, true, state, labelOf(pm, it))
+            }.sortedBy { it.label.lowercase() }
     }
 
-    /** Pacotes de utilizador (`pm list packages -3`). */
-    fun listUser(): List<AppPackage> {
-        val r = ShizukuShell.run("pm list packages -3 -U")
-        if (!r.ok) return emptyList()
-        val disabled = disabledSet()
-        return parseList(r.output).map {
-            it.copy(isSystem = false, state = if (disabled.contains(it.pkg)) State.DISABLED else State.ENABLED)
-        }.sortedBy { it.pkg }
+    /** Apps de utilizador instaladas (PackageManager; sem Shizuku). */
+    fun listUser(context: Context): List<AppPackage> {
+        val pm = context.packageManager
+        val disabled = if (ShizukuShell.isPaired()) disabledSet() else emptySet()
+        return installedApps(pm, 0)
+            .filter { !isSystemApp(it) }
+            .map {
+                val state = if (it.packageName in disabled || !it.enabled) State.DISABLED else State.ENABLED
+                AppPackage(it.packageName, it.uid, false, state, labelOf(pm, it))
+            }.sortedBy { it.label.lowercase() }
     }
 
-    /** Conjunto de pacotes desativados (`pm list packages -d`). */
+    /** Conjunto de pacotes desativados: `pm` via Shizuku, senão PackageManager. */
     fun disabledSet(): Set<String> {
-        val r = ShizukuShell.run("pm list packages -d")
-        if (!r.ok) return emptySet()
-        return parseList(r.output).map { it.pkg }.toSet()
+        if (ShizukuShell.isPaired()) {
+            val r = ShizukuShell.run("pm list packages -d")
+            if (r.ok) return parseList(r.output).map { it.pkg }.toSet()
+        }
+        return emptySet()
     }
 
-    /** Conjunto de pacotes desinstalados para o utilizador 0 (`pm list packages -u`). */
+    /** Conjunto de pacotes desativados, lido com PackageManager. */
+    fun disabledSet(context: Context): Set<String> {
+        if (ShizukuShell.isPaired()) {
+            val r = ShizukuShell.run("pm list packages -d")
+            if (r.ok) return parseList(r.output).map { it.pkg }.toSet()
+        }
+        return installedApps(context.packageManager, 0)
+            .filter { !it.enabled }.map { it.packageName }.toSet()
+    }
+
+    /** Conjunto de pacotes desinstalados para o utilizador 0. */
     fun uninstalledSet(): Set<String> {
+        if (!ShizukuShell.isPaired()) return emptySet()
         val installed = ShizukuShell.run("pm list packages").let {
             if (it.ok) parseList(it.output).map { p -> p.pkg }.toSet() else emptySet()
         }
@@ -125,16 +138,56 @@ object PackageStore {
         return withUninstalled - installed
     }
 
-    /** Estado atual de um pacote, lido do Android. */
-    fun stateOf(pkg: String): State {
-        if (uninstalledSet().contains(pkg)) return State.UNINSTALLED
-        if (disabledSet().contains(pkg)) return State.DISABLED
-        val r = ShizukuShell.run("pm list packages $pkg")
-        return if (r.ok && r.output.contains(pkg)) State.ENABLED else State.UNKNOWN
+    /** Conjunto de pacotes desinstalados para o utilizador 0 (PackageManager). */
+    fun uninstalledSet(context: Context): Set<String> {
+        if (ShizukuShell.isPaired()) return uninstalledSet()
+        val pm = context.packageManager
+        val installed = installedApps(pm, 0).map { it.packageName }.toSet()
+        val all = installedApps(pm, PackageManager.GET_UNINSTALLED_PACKAGES)
+            .map { it.packageName }.toSet()
+        return all - installed
     }
 
-    /** UID de um pacote (`pm list packages -U <pkg>`). */
-    fun uidOf(pkg: String): Int {
+    /** Estado atual de um pacote, lido do Android (PackageManager primeiro). */
+    fun stateOf(context: Context, pkg: String): State {
+        val pm = context.packageManager
+        return try {
+            @Suppress("DEPRECATION")
+            val app = pm.getApplicationInfo(pkg, PackageManager.GET_UNINSTALLED_PACKAGES)
+            val installed = try {
+                @Suppress("DEPRECATION")
+                pm.getApplicationInfo(pkg, 0)
+                true
+            } catch (e: PackageManager.NameNotFoundException) {
+                false
+            }
+            when {
+                !installed -> State.UNINSTALLED
+                !app.enabled -> State.DISABLED
+                else -> State.ENABLED
+            }
+        } catch (e: PackageManager.NameNotFoundException) {
+            if (uninstalledSet(context).contains(pkg)) State.UNINSTALLED
+            else if (ShizukuShell.isPaired()) {
+                val r = ShizukuShell.run("pm list packages $pkg")
+                if (r.ok && r.output.contains(pkg)) State.ENABLED else State.UNKNOWN
+            } else {
+                State.UNKNOWN
+            }
+        } catch (e: Exception) {
+            State.UNKNOWN
+        }
+    }
+
+    /** UID de um pacote (PackageManager primeiro, `pm` via Shizuku a seguir). */
+    fun uidOf(context: Context, pkg: String): Int {
+        try {
+            @Suppress("DEPRECATION")
+            return context.packageManager.getApplicationInfo(pkg, 0).uid
+        } catch (e: Exception) {
+            // cai para o Shizuku
+        }
+        if (!ShizukuShell.isPaired()) return -1
         val r = ShizukuShell.run("pm list packages -U $pkg")
         if (!r.ok) return -1
         return parseList(r.output).firstOrNull()?.uid ?: -1
