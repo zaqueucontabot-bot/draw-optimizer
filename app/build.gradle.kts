@@ -11,8 +11,8 @@ android {
         applicationId = "com.drawoptimizer"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "4.1"
+        versionCode = 6
+        versionName = "4.2"
     }
 
     buildTypes {
@@ -51,4 +51,11 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+    // Pareamento ADB sem fios sozinho (SPAKE2 + TLS 1.3, Android 11+):
+    // libadb-android (Apache-2.0, usado no App Manager) + Conscrypt.
+    // O protocolo de pareamento exige SPAKE2-Ed25519 e exportação de
+    // material TLS — nada disto existe no SDK Android, por isso a
+    // biblioteca é a única forma de o pareamento funcionar de verdade.
+    implementation("com.github.MuntashirAkon:libadb-android:3.1.1")
+    implementation("org.conscrypt:conscrypt-android:2.5.3")
 }

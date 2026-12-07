@@ -10,6 +10,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // libadb-android (pareamento ADB sem fios) via JitPack.
+        maven { url = uri("https://jitpack.io") }
     }
 }
 rootProject.name = "Draw Optimizer"
