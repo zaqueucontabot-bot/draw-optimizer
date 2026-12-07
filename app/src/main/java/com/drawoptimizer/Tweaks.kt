@@ -314,6 +314,17 @@ object TweakRunner {
         }
     }
 
+    private var gameServiceChecked: Boolean? = null
+
+    /** O serviço `game` só existe no Android 12+; no 11 o comando falha sempre. */
+    private fun gameServiceAvailable(): Boolean {
+        gameServiceChecked?.let { return it }
+        val r = ShizukuShell.run("service check game")
+        val found = r.ok && r.output.contains("found") && !r.output.contains("not found")
+        gameServiceChecked = found
+        return found
+    }
+
     /** Corre o ajuste numa thread e chama onDone com o resumo. */
     fun apply(context: Context, tweak: Tweaks.Tweak, enable: Boolean, onDone: (String) -> Unit) {
         Thread {
@@ -321,17 +332,21 @@ object TweakRunner {
             var fail = 0
             fun count(r: ShizukuShell.Result) { if (r.ok) ok++ else fail++ }
 
-            tweak.gameMode?.let { mode ->
-                if (enable) {
-                    for (pkg in installedGames(context)) {
-                        count(ShizukuShell.run("cmd game set --mode $mode $pkg"))
+            if (tweak.gameMode != null || tweak.gameModeDisable != null) {
+                if (gameServiceAvailable()) {
+                    tweak.gameMode?.let { mode ->
+                        if (enable) {
+                            for (pkg in installedGames(context)) {
+                                count(ShizukuShell.run("cmd game set --mode $mode $pkg"))
+                            }
+                        }
                     }
-                }
-            }
-            if (!enable) {
-                tweak.gameModeDisable?.let { mode ->
-                    for (pkg in installedGames(context)) {
-                        count(ShizukuShell.run("cmd game set --mode $mode $pkg"))
+                    if (!enable) {
+                        tweak.gameModeDisable?.let { mode ->
+                            for (pkg in installedGames(context)) {
+                                count(ShizukuShell.run("cmd game set --mode $mode $pkg"))
+                            }
+                        }
                     }
                 }
             }

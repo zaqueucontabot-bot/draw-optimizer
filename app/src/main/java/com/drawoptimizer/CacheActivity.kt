@@ -19,8 +19,9 @@ import androidx.recyclerview.widget.RecyclerView
 
 /**
  * Limpeza de caches: apara os caches de todos os apps (`pm trim-caches`)
- * medindo o espaço livre antes/depois, e limpa o cache de apps
- * selecionados 1 por 1 (`pm clear-cache`), com veredito por app.
+ * medindo o espaço livre antes/depois. Não existe `pm clear-cache` por app
+ * no Android — a única limpeza de cache sem root é o trim global, por
+ * isso "limpar selecionados" corre o trim global (que inclui esses apps).
  */
 class CacheActivity : AppCompatActivity() {
 
@@ -110,14 +111,15 @@ class CacheActivity : AppCompatActivity() {
         val targets = selected.toList()
         Toast.makeText(this, R.string.cache_trim_running, Toast.LENGTH_SHORT).show()
         Thread {
-            var ok = 0
-            var fail = 0
-            for (pkg in targets) {
-                val r = ShizukuShell.run("pm clear-cache $pkg")
-                if (r.ok) ok++ else fail++
-            }
+            // Não existe `pm clear-cache <pkg>` no Android: a única limpeza
+            // de cache sem root é o trim global (inclui os apps escolhidos).
+            val result = ShizukuShell.run("pm trim-caches 2147483648")
+            val after = freeBytes()
             runOnUiThread {
-                Toast.makeText(this, getString(R.string.debloat_result, ok, fail), Toast.LENGTH_LONG).show()
+                refreshFreeSpace(beforeView, R.string.cache_before)
+                afterView.text = getString(R.string.cache_after, format(after))
+                val verdict = if (result.ok) getString(R.string.verdict_applied) else getString(R.string.verdict_failed)
+                Toast.makeText(this, verdict, Toast.LENGTH_LONG).show()
                 selected.clear()
                 applyFilter()
             }

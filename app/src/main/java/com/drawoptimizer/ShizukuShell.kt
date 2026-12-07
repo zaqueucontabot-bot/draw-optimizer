@@ -117,21 +117,56 @@ object ShizukuShell {
         run("settings put $namespace $key $value")
 
     /**
-     * Executa cada linha de comando do ficheiro em assets/scripts/<assetPath>.
-     * Linhas vazias, comentários, echo e sleep são ignorados.
+     * Corre um script inteiro de uma vez (`sh -s`, conteúdo no stdin).
+     * Os scripts têm blocos { }, funções e redirecionamentos — correr
+     * linha a linha com `sh -c` partia-os (erros de sintaxe, funções
+     * nunca definidas) e contava falhas falsas.
+     */
+    fun runScriptContent(script: String): Result {
+        val process = newProcess(arrayOf("sh", "-s"))
+            ?: return Result(-1, "Shizuku.newProcess indisponível nesta versão da API.")
+        val out = StringBuilder()
+        val t1 = Thread {
+            try {
+                process.inputStream.bufferedReader().forEachLine { out.appendLine(it) }
+            } catch (e: Exception) {
+                // ignora
+            }
+        }
+        val t2 = Thread {
+            try {
+                process.errorStream.bufferedReader().forEachLine { out.appendLine(it) }
+            } catch (e: Exception) {
+                // ignora
+            }
+        }
+        t1.start()
+        t2.start()
+        try {
+            process.outputStream.bufferedWriter().use { it.write(script.replace("\r\n", "\n")) }
+        } catch (e: Exception) {
+            // ignora
+        }
+        val code = try {
+            process.waitFor()
+        } catch (e: Exception) {
+            -1
+        }
+        t1.join(3000)
+        t2.join(3000)
+        val result = Result(code, out.toString().trim())
+        CommandLog.add("sh -s <script ${script.length} chars>", result)
+        return result
+    }
+
+    /**
+     * Executa o ficheiro inteiro em assets/scripts/<assetPath> de uma vez.
      */
     fun runScriptAsset(context: Context, assetPath: String): String {
         return try {
-            val lines = context.assets.open("scripts/$assetPath").bufferedReader().readLines()
-                .map { it.trim() }
-                .filter { it.isNotEmpty() && !it.startsWith("#") && !it.startsWith("echo") && !it.startsWith("sleep") }
-            var ok = 0
-            var fail = 0
-            for (line in lines) {
-                val r = run(line)
-                if (r.ok) ok++ else fail++
-            }
-            "$assetPath: $ok comandos ok, $fail com erro."
+            val script = context.assets.open("scripts/$assetPath").bufferedReader().readText()
+            val r = runScriptContent(script)
+            if (r.ok) "$assetPath: aplicado." else "$assetPath: erro (código ${r.exitCode}). ${r.output.take(200)}"
         } catch (e: Exception) {
             "Não consegui ler $assetPath: ${e.message}"
         }
