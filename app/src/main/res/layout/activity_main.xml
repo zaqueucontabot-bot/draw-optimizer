@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Tela principal v4: tema preto e branco, cartão do aparelho com
+     processador exato, chips em scroll horizontal (texto nunca parte),
+     sem espaços vazios nem nada cortado. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg">
+    android:background="?attr/drawBg">
+
+    <com.drawoptimizer.VideoBgView
+        android:id="@+id/video_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
     <com.drawoptimizer.MeteorView
         android:id="@+id/meteor_bg"
@@ -25,7 +32,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/app_name"
-                android:textColor="@color/primary"
+                android:textColor="@color/on_surface"
                 android:textSize="26sp"
                 android:textStyle="bold" />
             <TextView
@@ -36,7 +43,7 @@
 
             <!-- Cartão do aparelho -->
             <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.DrawOptimizer.Card"
+                style="?attr/drawCardStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp">
@@ -54,6 +61,8 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="1"
                             android:textSize="18sp"
                             android:textStyle="bold"
                             android:textColor="@color/on_surface" />
@@ -61,10 +70,30 @@
                             android:id="@+id/shizuku_status"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/shizuku_not_paired"
-                            android:textColor="@color/ok"
+                            android:layout_gravity="center_vertical"
+                            android:layout_marginStart="8dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/dev_shizuku_not_paired"
+                            android:textColor="@color/danger"
                             android:textStyle="bold" />
                     </LinearLayout>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/dev_cpu"
+                        android:textColor="@color/on_surface_muted"
+                        android:textSize="12sp" />
+                    <TextView
+                        android:id="@+id/dev_cpu"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="@color/on_surface"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -83,9 +112,12 @@
                                 android:textSize="12sp" />
                             <TextView
                                 android:id="@+id/dev_gpu"
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
                                 android:textColor="@color/on_surface"
+                                android:textSize="13sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
                         <LinearLayout
@@ -101,9 +133,12 @@
                                 android:textSize="12sp" />
                             <TextView
                                 android:id="@+id/dev_hz"
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
                                 android:textColor="@color/on_surface"
+                                android:textSize="13sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
                         <LinearLayout
@@ -119,9 +154,12 @@
                                 android:textSize="12sp" />
                             <TextView
                                 android:id="@+id/dev_android"
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
                                 android:textColor="@color/on_surface"
+                                android:textSize="13sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
                         <LinearLayout
@@ -137,12 +175,22 @@
                                 android:textSize="12sp" />
                             <TextView
                                 android:id="@+id/dev_ram"
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
                                 android:textColor="@color/on_surface"
+                                android:textSize="13sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </LinearLayout>
+                    <TextView
+                        android:id="@+id/dev_storage"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/on_surface_muted"
+                        android:textSize="12sp" />
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -154,6 +202,11 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
+                            android:autoSizeMaxTextSize="13sp"
+                            android:autoSizeMinTextSize="10sp"
+                            android:autoSizeStepGranularity="1sp"
+                            android:autoSizeTextType="uniform"
+                            android:maxLines="1"
                             android:text="@string/btn_check" />
                         <Button
                             android:id="@+id/btn_request_shizuku"
@@ -162,6 +215,11 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
+                            android:autoSizeMaxTextSize="13sp"
+                            android:autoSizeMinTextSize="10sp"
+                            android:autoSizeStepGranularity="1sp"
+                            android:autoSizeTextType="uniform"
+                            android:maxLines="1"
                             android:text="@string/btn_authorize" />
                     </LinearLayout>
                 </LinearLayout>
@@ -169,7 +227,7 @@
 
             <!-- Botão grande LIGAR / DESLIGAR -->
             <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.DrawOptimizer.Card"
+                style="?attr/drawCardStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp">
@@ -194,6 +252,13 @@
                         android:layout_marginTop="8dp"
                         android:text="@string/power_status_off"
                         android:textColor="@color/on_surface_muted" />
+                    <Button
+                        android:id="@+id/btn_clear_cache"
+                        style="@style/Widget.DrawOptimizer.Button.Outline"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/cache_one_tap" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -203,46 +268,63 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:text="@string/profile_title"
-                android:textColor="@color/primary"
+                android:textColor="@color/on_surface"
                 android:textSize="16sp"
                 android:textStyle="bold" />
-            <LinearLayout
+            <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:orientation="horizontal">
-                <Button
-                    android:id="@+id/btn_profile_extreme"
-                    style="@style/Widget.DrawOptimizer.Button.Chip"
-                    android:layout_width="0dp"
+                android:scrollbars="none">
+                <LinearLayout
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/profile_extreme" />
-                <Button
-                    android:id="@+id/btn_profile_balanced"
-                    style="@style/Widget.DrawOptimizer.Button.Chip"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:text="@string/profile_balanced" />
-                <Button
-                    android:id="@+id/btn_profile_battery"
-                    style="@style/Widget.DrawOptimizer.Button.Chip"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:text="@string/profile_battery" />
-                <Button
-                    android:id="@+id/btn_profile_custom"
-                    style="@style/Widget.DrawOptimizer.Button.Chip"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:text="@string/profile_custom" />
-            </LinearLayout>
+                    android:orientation="horizontal">
+                    <Button
+                        android:id="@+id/btn_profile_extreme"
+                        style="@style/Widget.DrawOptimizer.Button.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="0dp"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:singleLine="true"
+                        android:text="@string/profile_extreme" />
+                    <Button
+                        android:id="@+id/btn_profile_balanced"
+                        style="@style/Widget.DrawOptimizer.Button.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:singleLine="true"
+                        android:text="@string/profile_balanced" />
+                    <Button
+                        android:id="@+id/btn_profile_battery"
+                        style="@style/Widget.DrawOptimizer.Button.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:singleLine="true"
+                        android:text="@string/profile_battery" />
+                    <Button
+                        android:id="@+id/btn_profile_custom"
+                        style="@style/Widget.DrawOptimizer.Button.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:singleLine="true"
+                        android:text="@string/profile_custom" />
+                </LinearLayout>
+            </HorizontalScrollView>
 
             <!-- Favoritos -->
             <LinearLayout
@@ -255,7 +337,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:text="@string/fav_title"
-                    android:textColor="@color/primary"
+                    android:textColor="@color/on_surface"
                     android:textSize="16sp"
                     android:textStyle="bold" />
                 <TextView
@@ -278,54 +360,74 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:text="@string/tabs_title"
-                android:textColor="@color/primary"
+                android:textColor="@color/on_surface"
                 android:textSize="16sp"
                 android:textStyle="bold" />
-            <LinearLayout
+            <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:orientation="horizontal">
-                <Button
-                    android:id="@+id/tab_games"
-                    style="@style/Widget.DrawOptimizer.Button.Chip"
-                    android:layout_width="0dp"
+                android:scrollbars="none">
+                <LinearLayout
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/cat_games" />
-                <Button
-                    android:id="@+id/tab_boost"
-                    style="@style/Widget.DrawOptimizer.Button.Chip"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:text="@string/tab_boost" />
-                <Button
-                    android:id="@+id/tab_gpu"
-                    style="@style/Widget.DrawOptimizer.Button.Chip"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:text="@string/tab_gpu" />
-                <Button
-                    android:id="@+id/tab_cpu"
-                    style="@style/Widget.DrawOptimizer.Button.Chip"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:text="@string/tab_cpu" />
-                <Button
-                    android:id="@+id/tab_audio"
-                    style="@style/Widget.DrawOptimizer.Button.Chip"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:text="@string/tab_audio" />
-            </LinearLayout>
+                    android:orientation="horizontal">
+                    <Button
+                        android:id="@+id/tab_games"
+                        style="@style/Widget.DrawOptimizer.Button.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="0dp"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:singleLine="true"
+                        android:text="@string/cat_games" />
+                    <Button
+                        android:id="@+id/tab_boost"
+                        style="@style/Widget.DrawOptimizer.Button.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:singleLine="true"
+                        android:text="@string/tab_boost" />
+                    <Button
+                        android:id="@+id/tab_gpu"
+                        style="@style/Widget.DrawOptimizer.Button.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:singleLine="true"
+                        android:text="@string/tab_gpu" />
+                    <Button
+                        android:id="@+id/tab_cpu"
+                        style="@style/Widget.DrawOptimizer.Button.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:singleLine="true"
+                        android:text="@string/tab_cpu" />
+                    <Button
+                        android:id="@+id/tab_audio"
+                        style="@style/Widget.DrawOptimizer.Button.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:singleLine="true"
+                        android:text="@string/tab_audio" />
+                </LinearLayout>
+            </HorizontalScrollView>
 
             <!-- Mais -->
             <TextView
@@ -333,7 +435,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:text="@string/more_title"
-                android:textColor="@color/primary"
+                android:textColor="@color/on_surface"
                 android:textSize="16sp"
                 android:textStyle="bold" />
             <LinearLayout
@@ -342,8 +444,69 @@
                 android:layout_marginTop="8dp"
                 android:orientation="horizontal">
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_perf"
+                    style="?attr/drawCardStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/perf_title"
+                            android:textStyle="bold"
+                            android:textColor="@color/on_surface" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/perf_desc"
+                            android:textColor="@color/on_surface_muted"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_details"
+                    style="?attr/drawCardStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/details_title"
+                            android:textStyle="bold"
+                            android:textColor="@color/on_surface" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/details_desc"
+                            android:textColor="@color/on_surface_muted"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+                <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_optimize"
-                    style="@style/Widget.DrawOptimizer.Card"
+                    style="?attr/drawCardStyle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -370,7 +533,7 @@
                 </com.google.android.material.card.MaterialCardView>
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_plugins"
-                    style="@style/Widget.DrawOptimizer.Card"
+                    style="?attr/drawCardStyle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
@@ -404,7 +567,7 @@
                 android:orientation="horizontal">
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_system"
-                    style="@style/Widget.DrawOptimizer.Card"
+                    style="?attr/drawCardStyle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -431,7 +594,7 @@
                 </com.google.android.material.card.MaterialCardView>
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_root"
-                    style="@style/Widget.DrawOptimizer.Card"
+                    style="?attr/drawCardStyle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
@@ -448,7 +611,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/cat_root"
                             android:textStyle="bold"
-                            android:textColor="@color/primary" />
+                            android:textColor="@color/on_surface" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -465,7 +628,7 @@
                 android:orientation="horizontal">
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_debloat"
-                    style="@style/Widget.DrawOptimizer.Card"
+                    style="?attr/drawCardStyle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -492,7 +655,7 @@
                 </com.google.android.material.card.MaterialCardView>
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_cache"
-                    style="@style/Widget.DrawOptimizer.Card"
+                    style="?attr/drawCardStyle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
@@ -526,7 +689,7 @@
                 android:orientation="horizontal">
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_screen"
-                    style="@style/Widget.DrawOptimizer.Card"
+                    style="?attr/drawCardStyle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -553,7 +716,7 @@
                 </com.google.android.material.card.MaterialCardView>
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_touch"
-                    style="@style/Widget.DrawOptimizer.Card"
+                    style="?attr/drawCardStyle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
@@ -587,7 +750,7 @@
                 android:orientation="horizontal">
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_battery"
-                    style="@style/Widget.DrawOptimizer.Card"
+                    style="?attr/drawCardStyle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -614,7 +777,7 @@
                 </com.google.android.material.card.MaterialCardView>
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_network"
-                    style="@style/Widget.DrawOptimizer.Card"
+                    style="?attr/drawCardStyle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
@@ -642,7 +805,36 @@
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
-            <!-- Definições: idioma, registo, fundo animado -->
+            <!-- Perfil / Conta (login opcional) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_account"
+                style="?attr/drawCardStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:clickable="true"
+                android:focusable="true">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/account_title"
+                        android:textStyle="bold"
+                        android:textColor="@color/on_surface" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/account_desc"
+                        android:textColor="@color/on_surface_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Definições: idioma, registo, fundo animado, Liquid Glass -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -685,6 +877,57 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
             </LinearLayout>
+            <!-- Aparência: Liquid Glass / Preto AMOLED / AMOLED com vídeo -->
+            <com.google.android.material.card.MaterialCardView
+                style="?attr/drawCardStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/appearance_title"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                    <RadioGroup
+                        android:id="@+id/appearance_group"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:orientation="vertical">
+                        <RadioButton
+                            android:id="@+id/radio_appearance_glass"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:buttonTint="@color/on_surface"
+                            android:text="@string/appearance_glass"
+                            android:textColor="@color/on_surface"
+                            android:textSize="14sp" />
+                        <RadioButton
+                            android:id="@+id/radio_appearance_amoled"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:buttonTint="@color/on_surface"
+                            android:text="@string/appearance_amoled"
+                            android:textColor="@color/on_surface"
+                            android:textSize="14sp" />
+                        <RadioButton
+                            android:id="@+id/radio_appearance_amoled_video"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:buttonTint="@color/on_surface"
+                            android:text="@string/appearance_amoled_video"
+                            android:textColor="@color/on_surface"
+                            android:textSize="14sp" />
+                    </RadioGroup>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

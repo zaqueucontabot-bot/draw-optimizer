@@ -1,8 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/drawBg">
+
+    <com.drawoptimizer.VideoBgView
+        android:id="@+id/video_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <com.drawoptimizer.MeteorView
+        android:id="@+id/meteor_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
+    android:background="@android:color/transparent"
     android:orientation="vertical"
     android:padding="16dp">
     <TextView
@@ -27,3 +42,4 @@
         android:layout_marginTop="8dp"
         android:layout_weight="1" />
 </LinearLayout>
+</FrameLayout>
