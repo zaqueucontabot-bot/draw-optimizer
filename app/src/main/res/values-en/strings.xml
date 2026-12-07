@@ -193,7 +193,7 @@
     <string name="batt_temp">Battery temperature: %1$.1f °C</string>
     <string name="batt_temp_unknown">Temperature unavailable (needs Shizuku).</string>
     <string name="root_title">Root</string>
-    <string name="root_warn">Root only. These tweaks change system files and may not be reversible without a backup. Don't use them unless you know what you're doing.</string>
+    <string name="root_warn">Root only. These tweaks change system files and may not be reversible without a backup. Don\'t use them unless you know what you\'re doing.</string>
     <string name="root_ok">Root: available (su).</string>
     <string name="root_missing">Root: not detected. Install Magisk/KernelSU and try again.</string>
     <string name="root_ghost">Ghost — build.prop</string>
