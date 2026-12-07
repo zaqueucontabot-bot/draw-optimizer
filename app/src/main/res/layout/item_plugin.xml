@@ -25,6 +25,15 @@
                 android:textSize="17sp"
                 android:textStyle="bold"
                 android:textColor="@color/on_surface" />
+            <Button
+                android:id="@+id/btn_info"
+                style="@style/Widget.DrawOptimizer.Button.Outline"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:minWidth="48dp"
+                android:text="⚙"
+                android:textSize="20sp" />
             <ToggleButton
                 android:id="@+id/plugin_toggle"
                 android:layout_width="wrap_content"
@@ -43,6 +52,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:textColor="@color/on_surface" />
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/on_surface_muted"
+            android:textSize="13sp" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -32,8 +32,7 @@
                 android:id="@+id/pkg_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:textColor="@color/on_surface"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -41,8 +40,7 @@
                 android:id="@+id/pkg_package"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:textColor="@color/on_surface_muted"
                 android:textSize="12sp" />
             <LinearLayout
