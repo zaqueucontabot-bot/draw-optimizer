@@ -246,6 +246,11 @@
     <string name="tweak_game_batt">Modo jogo: bateria</string>
     <string name="tweak_game_batt_desc">Jogos com menos consumo de bateria.</string>
     <string name="dev_shizuku_not_paired">Shizuku: não pareado</string>
+    <string name="dev_shizuku_not_running">Shizuku: não está a correr</string>
+    <string name="dev_shizuku_no_auth">Shizuku: sem autorização</string>
+    <string name="dev_shizuku_not_installed">Shizuku: não instalado</string>
+    <string name="shizuku_open_app">Abrir Shizuku</string>
+    <string name="shizuku_install_msg">Instala o app Shizuku primeiro (shizuku.rikka.app).</string>
     <string name="dev_cpu">Processador</string>
     <string name="ok_btn">OK</string>
     <string name="shizuku_how_title">Como parear o Shizuku</string>

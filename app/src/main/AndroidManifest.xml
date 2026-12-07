@@ -11,15 +11,15 @@
         android:label="@string/app_name"
         android:theme="@style/Theme.DrawOptimizer"
         android:supportsRtl="true">
+        <!-- Sem tela de carregamento: o app abre direto na tela principal. -->
         <activity
-            android:name=".SplashActivity"
+            android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".MainActivity" android:exported="false" />
         <activity android:name=".ModulesActivity" android:exported="false" />
         <activity android:name=".DebloatActivity" android:exported="false" />
         <activity android:name=".CacheActivity" android:exported="false" />
