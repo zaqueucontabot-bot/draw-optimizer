@@ -35,6 +35,7 @@ class CacheActivity : AppCompatActivity() {
         ThemeHelper.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_cache)
+        findViewById<Button>(R.id.btn_info).also { AnimHelper.attachPress(it) }.setOnClickListener { ExplainDialog.show(this, R.string.cache_title, R.string.explain_section_cache) }
         beforeView = findViewById(R.id.cache_before)
         afterView = findViewById(R.id.cache_after)
         refreshFreeSpace(beforeView, R.string.cache_before)
@@ -58,7 +59,7 @@ class CacheActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_clear_selected).also { AnimHelper.attachPress(it) }.setOnClickListener { clearSelected() }
 
         Thread {
-            allPackages = (PackageStore.listSystem() + PackageStore.listUser()).distinctBy { it.pkg }
+            allPackages = (PackageStore.listSystem(this) + PackageStore.listUser(this)).distinctBy { it.pkg }
             runOnUiThread { applyFilter() }
         }.start()
     }

@@ -93,6 +93,8 @@ object PerfMonitor {
         val technology: String,
         val charging: Boolean,
         val capacityMah: Int,
+        val currentMa: Int = 0, // mA, negativo = a descarregar; 0 = desconhecido
+        val plugged: String = "—", // ac | usb | wireless | —
     )
 
     fun batterySnapshot(context: Context): BatterySnapshot {
@@ -103,9 +105,13 @@ object PerfMonitor {
         var status = "—"
         var technology = "—"
         var charging = false
+        var currentMa = 0
+        var plugged = "—"
         try {
             val bm = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
             level = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+            val rawCurrent = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
+            if (rawCurrent != Int.MIN_VALUE) currentMa = rawCurrent / 1000
             val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
             intent?.let {
                 val rawTemp = it.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1)
@@ -131,11 +137,37 @@ object PerfMonitor {
                 }
                 charging = st == BatteryManager.BATTERY_STATUS_CHARGING ||
                     st == BatteryManager.BATTERY_STATUS_FULL
+                plugged = when (it.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)) {
+                    BatteryManager.BATTERY_PLUGGED_AC -> "ac"
+                    BatteryManager.BATTERY_PLUGGED_USB -> "usb"
+                    BatteryManager.BATTERY_PLUGGED_WIRELESS -> "wireless"
+                    else -> "—"
+                }
             }
         } catch (e: Exception) {
             // Valores "-1"/"—" assinalam indisponível.
         }
-        return BatterySnapshot(level, tempC, voltageV, health, status, technology, charging, batteryCapacityMah(context))
+        return BatterySnapshot(level, tempC, voltageV, health, status, technology, charging, batteryCapacityMah(context), currentMa, plugged)
+    }
+
+    /**
+     * Ciclos e contador de carga via `dumpsys battery` (Shizuku).
+     * Chaves: "cycles" (ex.: 123) e "charge_counter" (uAh).
+     * Devolve mapa vazio se o Shizuku nao estiver pareado ou se o
+     * aparelho nao expuser estes valores — nunca inventa numeros.
+     */
+    fun batteryExtra(): Map<String, String> {
+        return try {
+            val out = ShizukuShell.run("dumpsys battery").output
+            val map = mutableMapOf<String, String>()
+            Regex("""(?i)cycle.?count:\s*(\d+)""").find(out)
+                ?.groupValues?.getOrNull(1)?.let { map["cycles"] = it }
+            Regex("""Charge counter:\s*(\d+)""").find(out)
+                ?.groupValues?.getOrNull(1)?.let { map["charge_counter"] = it }
+            map
+        } catch (e: Exception) {
+            emptyMap()
+        }
     }
 
     /** Capacidade em mAh via PowerProfile (interno); -1 se indisponível. */

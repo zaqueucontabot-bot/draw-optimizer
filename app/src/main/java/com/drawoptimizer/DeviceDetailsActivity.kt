@@ -43,6 +43,7 @@ class DeviceDetailsActivity : AppCompatActivity() {
         row(container, R.string.det_screen_res, res)
         row(container, R.string.det_screen_size, size)
         row(container, R.string.det_screen_dpi, dpi)
+        row(container, R.string.det_screen_density, DeviceInfo.screenDensity(this))
         row(container, R.string.det_screen_hz, info.refreshHz)
 
         section(container, R.string.det_section_system)
@@ -51,6 +52,9 @@ class DeviceDetailsActivity : AppCompatActivity() {
         row(container, R.string.det_patch, Build.VERSION.SECURITY_PATCH)
         row(container, R.string.det_kernel, DeviceInfo.kernelVersion())
         row(container, R.string.det_build, Build.ID)
+        row(container, R.string.det_build_display, Build.DISPLAY)
+        row(container, R.string.det_fingerprint, Build.FINGERPRINT)
+        row(container, R.string.det_bootloader, Build.BOOTLOADER)
 
         section(container, R.string.det_section_memory)
         row(container, R.string.det_ram_total, info.ram)
@@ -64,9 +68,22 @@ class DeviceDetailsActivity : AppCompatActivity() {
         row(container, R.string.det_batt_temp, if (batt.tempC >= 0) "%.1f °C".format(batt.tempC) else "—")
         row(container, R.string.det_batt_voltage, if (batt.voltageV >= 0) "%.2f V".format(batt.voltageV) else "—")
         row(container, R.string.det_batt_capacity, if (batt.capacityMah > 0) "${batt.capacityMah} mAh" else "—")
+        row(container, R.string.det_batt_current, if (batt.currentMa != 0) "${batt.currentMa} mA" else "—")
+        row(container, R.string.det_batt_plugged, pluggedText(batt.plugged))
+        val cyclesView = row(container, R.string.det_batt_cycles, "—")
+        val chargeCounterView = row(container, R.string.det_batt_charge_counter, "—")
+        Thread {
+            val extra = PerfMonitor.batteryExtra()
+            runOnUiThread {
+                cyclesView.text = extra["cycles"] ?: "—"
+                chargeCounterView.text = extra["charge_counter"]?.toLongOrNull()
+                    ?.let { "${it / 1000} mAh" } ?: "—"
+            }
+        }.start()
         row(container, R.string.det_batt_tech, batt.technology)
 
         section(container, R.string.det_section_sensors)
+        row(container, R.string.det_sensor_count, sensorCount().toString())
         row(container, R.string.det_sensors, sensorList())
 
         section(container, R.string.det_section_network)
@@ -93,7 +110,7 @@ class DeviceDetailsActivity : AppCompatActivity() {
         container.addView(title)
     }
 
-    private fun row(container: LinearLayout, labelRes: Int, value: String) {
+    private fun row(container: LinearLayout, labelRes: Int, value: String): TextView {
         val label = TextView(this).apply {
             text = getString(labelRes)
             setTextColor(getColor(R.color.on_surface_muted))
@@ -120,6 +137,14 @@ class DeviceDetailsActivity : AppCompatActivity() {
         container.addView(label)
         container.addView(text)
         container.addView(divider)
+        return text
+    }
+
+    private fun pluggedText(plugged: String): String = when (plugged) {
+        "ac" -> getString(R.string.batt_plugged_ac)
+        "usb" -> getString(R.string.batt_plugged_usb)
+        "wireless" -> getString(R.string.batt_plugged_wireless)
+        else -> "—"
     }
 
     private fun battStatusText(status: String): String = when (status) {
@@ -137,6 +162,15 @@ class DeviceDetailsActivity : AppCompatActivity() {
         "over_voltage" -> getString(R.string.batt_health_over_voltage)
         "cold" -> getString(R.string.batt_health_cold)
         else -> "—"
+    }
+
+    private fun sensorCount(): Int {
+        return try {
+            val sm = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+            sm.getSensorList(Sensor.TYPE_ALL).size
+        } catch (e: Exception) {
+            0
+        }
     }
 
     private fun sensorList(): String {

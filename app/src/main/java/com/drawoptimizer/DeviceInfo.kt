@@ -236,6 +236,22 @@ object DeviceInfo {
         }
     }
 
+    /** Densidade do ecra: fator (ex.: 2.75) e categoria (ex.: xxhdpi). */
+    fun screenDensity(context: Context): String = try {
+        val metrics = context.resources.displayMetrics
+        val bucket = when {
+            metrics.densityDpi <= 120 -> "ldpi"
+            metrics.densityDpi <= 160 -> "mdpi"
+            metrics.densityDpi <= 240 -> "hdpi"
+            metrics.densityDpi <= 320 -> "xhdpi"
+            metrics.densityDpi <= 480 -> "xxhdpi"
+            else -> "xxxhdpi"
+        }
+        "${metrics.density} ($bucket)"
+    } catch (e: Exception) {
+        "—"
+    }
+
     fun kernelVersion(): String = try {
         File("/proc/version").readText().trim().split(" ").take(3).joinToString(" ")
     } catch (e: Exception) {
