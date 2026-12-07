@@ -117,3 +117,20 @@ meteoros (desligável nas definições):
 Toque em **Desativar** em cada módulo ativado. Para o Gaming, reinicie o
 celular. Para o build.prop, a reversão é manual (remover as linhas
 adicionadas em `/system/build.prop`, com root).
+
+## v4 — versão final
+
+- Logo da borboleta (foto P&B), tema preto AMOLED puro (#000000), Liquid Glass.
+- Vídeo da borboleta em loop como splash e fundo animado de todas as telas.
+- Processador exato (ex.: Snapdragon 778G), gráficos de desempenho ao vivo
+  (CPU/RAM/bateria/temperatura), detalhes completos do aparelho e da bateria.
+- Login opcional (Google / Apple ID) — o app funciona sempre sem conta.
+- Debloat refeito: estado real de cada app, busca, categorias Safe/Médio/Risky.
+- **Animações estilo Apple:** entrada de cartões em cascata com overshoot de
+  mola, botões e cartões com escala ao toque (encolhem e voltam com mola),
+  troca de categoria/aba/filtro com deslize + crossfade, transições entre
+  telas com slide + fade (300 ms, FastOutSlowIn), pop de mola no chip
+  selecionado, expansão/colapso animado de secções. Tudo a 60 fps, sem
+  dependências novas (interpolador de mola próprio em `AnimHelper.kt`).
+- Shizuku: provider corrigido para `${applicationId}.shizuku` (o app debug
+  usa `com.drawoptimizer.debug`, era por isso que o Shizuku não reconhecia).
