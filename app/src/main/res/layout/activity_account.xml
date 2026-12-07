@@ -50,6 +50,8 @@
                     style="@style/Widget.DrawOptimizer.Button"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/ic_google"
+                    android:drawablePadding="12dp"
                     android:text="@string/account_login_google" />
                 <Button
                     android:id="@+id/btn_apple"
@@ -57,6 +59,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
+                    android:drawableStart="@drawable/ic_apple"
+                    android:drawablePadding="12dp"
                     android:text="@string/account_login_apple" />
             </LinearLayout>
 

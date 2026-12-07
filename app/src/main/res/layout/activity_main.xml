@@ -225,6 +225,13 @@
                             android:maxLines="1"
                             android:text="@string/btn_authorize" />
                     </LinearLayout>
+                    <Button
+                        android:id="@+id/btn_pair_self"
+                        style="@style/Widget.DrawOptimizer.Button.Accent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/btn_pair_self" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -266,15 +273,32 @@
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Perfis -->
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="@string/profile_title"
-                android:textColor="@color/on_surface"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-            <!-- Perfis: 4 chips lado a lado com peso igual, todos cabem -->
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:layout_weight="1"
+                    android:text="@string/profile_title"
+                    android:textColor="@color/on_surface"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+                <Button
+                    android:id="@+id/btn_profile_info"
+                    style="@style/Widget.DrawOptimizer.Button.Chip"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:minWidth="0dp"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
+                    android:text="⚙"
+                    android:textSize="18sp" />
+            </LinearLayout>
+            <!-- Perfis: grelha 2x2 para o texto caber inteiro (EQUILIBRADO, PERSONALIZADO) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -286,10 +310,10 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:maxLines="2"
                         android:minWidth="0dp"
                         android:paddingStart="6dp"
                         android:paddingEnd="6dp"
-                        android:singleLine="true"
                         android:text="@string/profile_extreme" />
                     <Button
                         android:id="@+id/btn_profile_balanced"
@@ -298,22 +322,27 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
+                        android:maxLines="2"
                         android:minWidth="0dp"
                         android:paddingStart="6dp"
                         android:paddingEnd="6dp"
-                        android:singleLine="true"
                         android:text="@string/profile_balanced" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
                     <Button
                         android:id="@+id/btn_profile_battery"
                         style="@style/Widget.DrawOptimizer.Button.Chip"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
+                        android:maxLines="2"
                         android:minWidth="0dp"
                         android:paddingStart="6dp"
                         android:paddingEnd="6dp"
-                        android:singleLine="true"
                         android:text="@string/profile_battery" />
                     <Button
                         android:id="@+id/btn_profile_custom"
@@ -322,10 +351,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
+                        android:maxLines="2"
                         android:minWidth="0dp"
                         android:paddingStart="6dp"
                         android:paddingEnd="6dp"
-                        android:singleLine="true"
                         android:text="@string/profile_custom" />
             </LinearLayout>
 

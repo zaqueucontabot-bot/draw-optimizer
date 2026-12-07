@@ -20,6 +20,7 @@ class NetworkActivity : AppCompatActivity() {
         ThemeHelper.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_network)
+        findViewById<Button>(R.id.btn_info).also { AnimHelper.attachPress(it) }.setOnClickListener { ExplainDialog.show(this, R.string.net_title, R.string.explain_section_network) }
         stateView = findViewById(R.id.net_state)
 
         findViewById<Button>(R.id.btn_data_on).also { AnimHelper.attachPress(it) }.setOnClickListener { runSvc("svc data enable") }
@@ -47,7 +48,7 @@ class NetworkActivity : AppCompatActivity() {
         val pkg = packageInput()
         if (pkg.isEmpty()) return
         Thread {
-            val uid = PackageStore.uidOf(pkg)
+            val uid = PackageStore.uidOf(this, pkg)
             if (uid < 0) {
                 runOnUiThread {
                     Toast.makeText(this, "UID não encontrado: $pkg", Toast.LENGTH_LONG).show()
